@@ -1,0 +1,1742 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>ร้านรับทำการบ้าน by Jeeranan - บัตรสะสมแต้ม</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Anuphan & Prompt -->
+    <link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@300;400;500;600;700&family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Anuphan', 'Prompt', 'sans-serif'],
+                    },
+                    colors: {
+                        softBg: '#FCF9FE',
+                        pastelPink: '#FDE8F3',
+                        softPink: '#F6A5CD',
+                        deepPink: '#E574AC',
+                        pastelPurple: '#F1E8FD',
+                        softPurple: '#C9A8F6',
+                        deepPurple: '#9B6EE2',
+                        darkText: '#4D3B63',
+                        mutedText: '#87769C',
+                        softBorder: '#F2E6FA'
+                    },
+                    boxShadow: {
+                        'soft': '0 10px 25px -5px rgba(155, 110, 226, 0.1), 0 8px 10px -6px rgba(229, 116, 172, 0.08)',
+                        'card': '0 20px 35px -10px rgba(201, 168, 246, 0.25)',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #FCF9FE;
+            color: #4D3B63;
+            overflow-x: hidden;
+        }
+        .bg-dots {
+            background-image: radial-gradient(#E6D4F7 1.3px, transparent 1.3px);
+            background-size: 22px 22px;
+        }
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-5px); }
+        }
+        .animate-float {
+            animation: float 3s ease-in-out infinite;
+        }
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+</head>
+<body class="bg-dots min-h-screen flex flex-col justify-between relative pb-12">
+
+    <!-- ==================== ส่วนแจ้งเตือน (Toast & Modal) ==================== -->
+    <div id="toast-container" class="fixed top-4 left-1/2 transform -translate-x-1/2 z-50 flex flex-col gap-2 w-11/12 max-w-md pointer-events-none"></div>
+
+    <div id="custom-modal" class="fixed inset-0 bg-black/40 backdrop-blur-sm z-50 hidden items-center justify-center p-4 transition-opacity">
+        <div class="bg-white rounded-3xl p-6 max-w-sm w-full shadow-2xl border-2 border-pastelPink text-center transform transition-all scale-95" id="modal-content">
+            <div id="modal-icon" class="w-14 h-14 rounded-full bg-pastelPink text-deepPink flex items-center justify-center mx-auto mb-3">
+                <i data-lucide="gift" class="w-7 h-7"></i>
+            </div>
+            <h3 id="modal-title" class="text-lg font-bold text-darkText mb-1.5">หัวข้อแจ้งเตือน</h3>
+            <p id="modal-desc" class="text-xs sm:text-sm text-mutedText mb-5 leading-relaxed">รายละเอียดข้อความ</p>
+            <div id="modal-actions" class="flex gap-2.5 justify-center"></div>
+        </div>
+    </div>
+
+    <!-- ==================== แถบเมนูด้านบน (Navbar พร้อมปุ่มแอดมินมุมบนขวา) ==================== -->
+    <header class="bg-white/90 backdrop-blur-md sticky top-0 z-30 border-b border-softBorder">
+        <div class="max-w-3xl mx-auto px-3 sm:px-4 py-2.5 sm:py-3 flex items-center justify-between gap-2">
+            <!-- โลโก้และชื่อร้าน -->
+            <div onclick="navigateTo('home')" class="flex items-center gap-2 sm:gap-3 cursor-pointer group min-w-0 flex-1">
+                <div class="w-9 h-9 sm:w-11 sm:h-11 rounded-full bg-white p-0.5 border-2 border-white shadow-sm group-hover:scale-105 transition-transform shrink-0 overflow-hidden">
+                    <div class="w-full h-full bg-white rounded-full flex items-center justify-center overflow-hidden relative">
+                        <img id="navbar-logo-img" src="" alt="โลโก้ร้าน" class="w-full h-full object-cover hidden">
+                        <i id="navbar-logo-fallback" data-lucide="book-open-check" class="w-4 h-4 sm:w-5 sm:h-5 text-deepPurple"></i>
+                    </div>
+                </div>
+                <div class="truncate min-w-0">
+                    <h1 id="navbar-store-name" class="font-bold text-sm sm:text-lg text-darkText leading-tight truncate">ร้านรับทำการบ้าน by Jeeranan</h1>
+                    <span class="text-[10px] sm:text-[11px] text-deepPink font-medium block truncate">Loyalty & Rewards Card ✨</span>
+                </div>
+            </div>
+
+            <!-- ปุ่มเข้าสู่ระบบแอดมินมุมบนขวา -->
+            <div class="flex items-center shrink-0">
+                <button onclick="toggleAdminMode()" id="header-admin-btn" class="px-3 sm:px-4 py-2 rounded-full text-[11px] sm:text-sm font-semibold bg-gradient-to-r from-softPink to-softPurple text-white active:scale-95 transition-all flex items-center gap-1 sm:gap-1.5 shadow-sm border border-white">
+                    <i data-lucide="lock" class="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0"></i>
+                    <span id="header-admin-text" class="whitespace-nowrap">เข้าสู่ระบบแอดมิน</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- ==================== พื้นที่แสดงเนื้อหาหลัก (Main Views) ==================== -->
+    <main class="max-w-3xl mx-auto w-full px-3 sm:px-4 pt-4 sm:pt-6 flex-grow">
+        
+        <!-- 1. หน้าหลัก (HOME VIEW) -->
+        <section id="view-home" class="space-y-5 sm:space-y-6">
+            
+            <!-- แบนเนอร์ 1920x800 + โลโก้วงกลมขอบขาว + ป้ายชื่อร้านกึ่งกลาง -->
+            <div class="relative pt-1">
+                <!-- กรอบแบนเนอร์ -->
+                <div class="relative w-full aspect-[1920/800] rounded-3xl overflow-hidden shadow-card border-4 border-white bg-gradient-to-br from-[#F9D8EC] via-[#EFE0FD] to-[#E3D1FC]">
+                    <img id="home-banner-img" src="" alt="แบนเนอร์ร้าน" class="w-full h-full object-cover hidden">
+                    <div id="home-banner-fallback" class="w-full h-full flex flex-col items-center justify-center p-4 text-center relative">
+                        <div class="absolute -left-8 -top-8 w-28 h-28 sm:w-36 sm:h-36 rounded-full bg-white/40 blur-xl"></div>
+                        <div class="absolute -right-8 -bottom-8 w-32 h-32 sm:w-44 sm:h-44 rounded-full bg-pink-200/40 blur-xl"></div>
+                        <span class="px-3 py-1 rounded-full bg-white/80 text-deepPurple text-[10px] sm:text-xs font-bold shadow-sm mb-1.5">
+                            ✨ ยินดีต้อนรับสู่ระบบสะสมแต้มออนไลน์
+                        </span>
+                        <p class="text-xs sm:text-base font-bold text-darkText/90 max-w-md">
+                            งานคุณภาพ ส่งตรงเวลา สะสมแต้มแลกส่วนลดได้ทุกออเดอร์ 💜💗
+                        </p>
+                    </div>
+                </div>
+
+                <!-- รูปโลโก้ทรงกลมขอบสีขาวล้วน ซ้อนกึ่งกลางขอบล่างแบนเนอร์ -->
+                <div class="relative z-10 -mt-10 sm:-mt-14 flex flex-col items-center px-2">
+                    <div class="w-20 h-20 sm:w-28 sm:h-28 rounded-full bg-white border-4 border-white shadow-lg overflow-hidden flex items-center justify-center">
+                        <img id="hero-logo-img" src="" alt="โลโก้ร้าน" class="w-full h-full object-cover hidden">
+                        <div id="hero-logo-fallback" class="w-full h-full rounded-full bg-gradient-to-tr from-pastelPink to-pastelPurple flex flex-col items-center justify-center text-deepPurple">
+                            <i data-lucide="graduation-cap" class="w-8 h-8 sm:w-11 sm:h-11 text-deepPink"></i>
+                            <span class="text-[8px] sm:text-[10px] font-extrabold tracking-wider mt-0.5 text-deepPurple">JEERANAN</span>
+                        </div>
+                    </div>
+
+                    <!-- ป้ายชื่อร้านอยู่กึ่งกลางด้านล่างโลโก้ -->
+                    <div class="mt-2.5 bg-white/95 backdrop-blur-sm px-4 sm:px-6 py-2 rounded-full shadow-soft border-2 border-pastelPink flex items-center justify-center gap-1.5 sm:gap-2 max-w-full">
+                        <i data-lucide="sparkles" class="w-3.5 h-3.5 sm:w-4 sm:h-4 text-deepPink shrink-0"></i>
+                        <h2 id="hero-store-name" class="text-sm sm:text-lg font-extrabold text-darkText tracking-tight text-center truncate">
+                            ร้านรับทำการบ้าน by Jeeranan
+                        </h2>
+                        <i data-lucide="heart" class="w-3.5 h-3.5 sm:w-4 sm:h-4 text-softPurple fill-pastelPurple shrink-0"></i>
+                    </div>
+
+                    <p id="hero-store-desc" class="text-[11px] sm:text-xs text-mutedText text-center mt-2 max-w-md px-2 leading-relaxed">
+                        จ้างงานครบทุก 1 บาท รับทันที 1 แต้ม! สะสมครบแลกรับส่วนลดค่าจ้างและของแถมสุดพิเศษได้เลยค่ะ 💜💗
+                    </p>
+                </div>
+            </div>
+
+            <!-- เมนูหลัก 2 ปุ่มแนวยาวเรียวบาง (ปุ่มบัตรสะสมแต้ม อยู่บน / ปุ่มรีวิว อยู่ล่าง) -->
+            <div class="flex flex-col gap-2.5 sm:gap-3">
+                <!-- ปุ่มบัตรสะสมแต้ม -->
+                <button onclick="navigateTo('search')" class="group w-full bg-white px-4 sm:px-5 py-3.5 rounded-full shadow-soft border-2 border-transparent hover:border-softPurple active:scale-[0.99] transition-all flex items-center justify-between gap-2.5 sm:gap-3">
+                    <div class="flex items-center gap-3 sm:gap-3.5 min-w-0">
+                        <div class="w-10 h-10 rounded-full bg-pastelPurple text-deepPurple flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
+                            <i data-lucide="ticket" class="w-5 h-5"></i>
+                        </div>
+                        <div class="text-left min-w-0">
+                            <h3 class="text-sm sm:text-base font-bold text-darkText leading-tight truncate">บัตรสะสมแต้มของฉัน</h3>
+                            <p class="text-[11px] sm:text-xs text-mutedText truncate">ค้นหาบัตร เช็คยอดแต้ม และแลกของรางวัล</p>
+                        </div>
+                    </div>
+                    <div class="w-8 h-8 rounded-full bg-softBg flex items-center justify-center text-deepPurple shrink-0 group-hover:bg-deepPurple group-hover:text-white transition-colors">
+                        <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                    </div>
+                </button>
+
+                <!-- ปุ่มรีวิว (แสดงสรุปคะแนนดาวและจำนวนรีวิวบนปุ่มด้วย) -->
+                <button onclick="navigateTo('reviews')" class="group w-full bg-white px-4 sm:px-5 py-3.5 rounded-full shadow-soft border-2 border-transparent hover:border-softPink active:scale-[0.99] transition-all flex items-center justify-between gap-2.5 sm:gap-3">
+                    <div class="flex items-center gap-3 sm:gap-3.5 min-w-0">
+                        <div class="w-10 h-10 rounded-full bg-pastelPink text-deepPink flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
+                            <i data-lucide="star" class="w-5 h-5"></i>
+                        </div>
+                        <div class="text-left min-w-0">
+                            <div class="flex items-center gap-1.5 flex-wrap">
+                                <h3 class="text-sm sm:text-base font-bold text-darkText leading-tight">รีวิวจากลูกค้าที่น่ารัก</h3>
+                                <span id="home-review-summary-badge" class="inline-flex items-center gap-0.5 text-[10px] sm:text-[11px] font-bold bg-amber-50 text-amber-600 border border-amber-200 px-2 py-0.5 rounded-full shrink-0">
+                                    ⭐ 5.0 (1 รีวิว)
+                                </span>
+                            </div>
+                            <p class="text-[11px] sm:text-xs text-mutedText truncate mt-0.5">ดูความประทับใจและผลงานที่ผ่านมา</p>
+                        </div>
+                    </div>
+                    <div class="w-8 h-8 rounded-full bg-softBg flex items-center justify-center text-deepPink shrink-0 group-hover:bg-deepPink group-hover:text-white transition-colors">
+                        <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                    </div>
+                </button>
+            </div>
+
+            <!-- ตารางของรางวัลแนะนำ (สะสมแต้มครบ 300 แต้ม แลกรับส่วนลด 20 บาท) -->
+            <div class="bg-white rounded-3xl p-4 sm:p-6 shadow-soft border border-softBorder">
+                <div class="flex items-center justify-between gap-2 mb-3 sm:mb-4">
+                    <h3 class="font-bold text-sm sm:text-base text-darkText flex items-center gap-1.5 sm:gap-2">
+                        <i data-lucide="gift" class="w-4 h-4 sm:w-5 sm:h-5 text-deepPink shrink-0"></i>
+                        <span>ของรางวัลน่าแลกประจำร้าน</span>
+                    </h3>
+                    <span id="home-rate-badge" class="text-[11px] sm:text-xs text-deepPurple bg-pastelPurple px-2.5 sm:px-3 py-1 rounded-full font-semibold shrink-0">1 บาท = 1 แต้ม</span>
+                </div>
+                <div class="max-w-md mx-auto" id="home-rewards-preview">
+                    <!-- แสดงรายการของรางวัลจาก JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. หน้าค้นหาบัตรสะสมแต้ม (SEARCH CARD VIEW) -->
+        <section id="view-search" class="hidden space-y-4 sm:space-y-6">
+            <div class="flex items-center justify-between">
+                <button onclick="navigateTo('home')" class="inline-flex items-center gap-1.5 text-xs font-bold text-deepPurple bg-white hover:bg-pastelPurple/50 px-3.5 py-2 rounded-full shadow-sm border border-softBorder active:scale-95 transition-all">
+                    <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
+                    <span>กลับหน้าหลัก</span>
+                </button>
+            </div>
+            <div class="bg-white rounded-3xl p-5 sm:p-8 shadow-soft border border-softBorder text-center max-w-lg mx-auto">
+                <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-3xl bg-gradient-to-tr from-pastelPurple to-pastelPink text-deepPurple flex items-center justify-center mx-auto mb-3 sm:mb-4">
+                    <i data-lucide="search" class="w-7 h-7 sm:w-8 sm:h-8"></i>
+                </div>
+                <h2 class="text-xl sm:text-2xl font-bold text-darkText mb-2">ค้นหาบัตรสะสมแต้ม</h2>
+                <p class="text-xs sm:text-sm text-mutedText mb-5 sm:mb-6">
+                    กรอก <b>รหัสบัตร</b> หรือ <b>เบอร์โทรศัพท์ / ชื่อเล่น</b> ที่ลงทะเบียนไว้กับทางร้านเพื่อดูแต้มของคุณ
+                </p>
+                <form onsubmit="handleSearchCard(event)" class="space-y-3.5 sm:space-y-4">
+                    <div class="relative">
+                        <input type="text" id="search-input" placeholder="เช่น JEE-001 หรือ 0812345678" required
+                            class="w-full px-4 sm:px-5 py-3.5 rounded-2xl bg-softBg border-2 border-softBorder focus:border-softPurple focus:outline-none text-center text-base font-medium text-darkText placeholder:text-mutedText/50 transition-colors">
+                    </div>
+                    <button type="submit" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-softPink to-softPurple active:scale-[0.99] text-white font-semibold shadow-md shadow-purple-200 transition-all flex items-center justify-center gap-2">
+                        <i data-lucide="sparkles" class="w-4 h-4"></i>
+                        <span>เปิดดูบัตรสะสมแต้ม</span>
+                    </button>
+                </form>
+
+                <!-- ตัวอย่างรหัสสำหรับทดสอบ -->
+                <div class="mt-5 sm:mt-6 pt-4 sm:pt-5 border-t border-softBorder text-left">
+                    <p class="text-xs text-mutedText mb-2 font-medium">💡 ตัวอย่างบัตรที่มีในระบบ (ลองกดทดสอบดูได้ค่ะ):</p>
+                    <div id="sample-cards-list" class="flex flex-wrap gap-2"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. หน้าบัตรสะสมแต้มส่วนตัว & รับแต้มจากลิงก์ (CUSTOMER CARD VIEW) -->
+        <section id="view-card" class="hidden space-y-4 sm:space-y-6">
+            <!-- แถบปุ่มกลับหน้าหลักด้านบน -->
+            <div class="flex items-center justify-between gap-2">
+                <button onclick="navigateTo('home')" class="inline-flex items-center gap-1.5 text-xs font-bold text-deepPurple bg-white hover:bg-pastelPurple/50 px-3.5 py-2 rounded-full shadow-sm border border-softBorder active:scale-95 transition-all">
+                    <i data-lucide="home" class="w-3.5 h-3.5"></i>
+                    <span>กลับหน้าหลัก</span>
+                </button>
+                <button onclick="navigateTo('search')" class="inline-flex items-center gap-1.5 text-xs font-semibold text-deepPink bg-white hover:bg-pastelPink/40 px-3.5 py-2 rounded-full shadow-sm border border-softBorder active:scale-95 transition-all">
+                    <i data-lucide="search" class="w-3.5 h-3.5"></i>
+                    <span>ค้นหาบัตรอื่น</span>
+                </button>
+            </div>
+
+            <!-- แบนเนอร์แจ้งเตือนเมื่อลูกค้ากดเข้ามาผ่าน "ลิงก์รับแต้ม" -->
+            <div id="claim-banner" class="hidden bg-gradient-to-r from-pastelPink to-pastelPurple border-2 border-white rounded-3xl p-4 sm:p-5 shadow-card text-center space-y-2.5 sm:space-y-3 animate-bounce">
+                <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white text-deepPurple text-xs font-bold shadow-sm">
+                    <i data-lucide="party-popper" class="w-4 h-4 text-deepPink"></i> ของขวัญส่งตรงถึงคุณ!
+                </div>
+                <h3 class="text-base sm:text-lg font-bold text-darkText" id="claim-title">คุณได้รับ +50 แต้ม จากทางร้าน!</h3>
+                <p class="text-xs text-mutedText" id="claim-note">ขอบคุณที่ใช้บริการนะคะ กดปุ่มด้านล่างเพื่อรับแต้มเข้าบัตรได้เลย</p>
+                <button id="btn-claim-points" onclick="claimPendingPoints()" class="px-6 py-2.5 rounded-2xl bg-gradient-to-r from-softPink to-softPurple text-white font-bold text-sm shadow-md active:scale-95 transition-transform">
+                    ✨ กดรับแต้มเข้าบัตรทันที
+                </button>
+            </div>
+
+            <!-- ตัวบัตรสะสมแต้มดีไซน์โทนชมพู-ม่วงพาสเทล -->
+            <div class="bg-gradient-to-br from-[#F9B4D6] via-[#E2BAFA] to-[#C8A2F5] rounded-3xl p-5 sm:p-8 text-white shadow-card relative overflow-hidden border-2 border-white/80">
+                <div class="absolute -right-10 -top-10 w-40 h-40 rounded-full bg-white/25 blur-xl"></div>
+                <div class="absolute -left-10 -bottom-10 w-32 h-32 rounded-full bg-pink-100/30 blur-lg"></div>
+                
+                <div class="relative z-10 flex justify-between items-start gap-2 mb-5 sm:mb-6">
+                    <div class="min-w-0">
+                        <span id="card-store-name" class="text-[11px] sm:text-xs uppercase tracking-wider text-white/95 font-semibold drop-shadow-sm block truncate">ร้านรับทำการบ้าน by Jeeranan</span>
+                        <h2 class="text-xl sm:text-2xl font-bold mt-0.5 drop-shadow-sm truncate" id="card-customer-name">ชื่อลูกค้า</h2>
+                        <p class="text-xs text-white/95 mt-1 flex items-center gap-1">
+                            <i data-lucide="phone" class="w-3 h-3 shrink-0"></i> <span id="card-customer-phone">08x-xxx-xxxx</span>
+                        </p>
+                    </div>
+                    <div class="bg-white/25 backdrop-blur-md px-2.5 sm:px-3 py-1.5 rounded-xl border border-white/40 text-right shrink-0">
+                        <span class="text-[10px] block text-white/90">รหัสบัตร</span>
+                        <span class="font-mono font-bold text-xs sm:text-sm" id="card-id-display">JEE-001</span>
+                    </div>
+                </div>
+
+                <!-- ยอดแต้มคงเหลือ -->
+                <div class="relative z-10 bg-white/25 backdrop-blur-md rounded-2xl p-3.5 sm:p-4 border border-white/40 flex items-center justify-between gap-2">
+                    <div>
+                        <span class="text-[11px] sm:text-xs text-white/95 block font-medium">แต้มสะสมที่ใช้ได้</span>
+                        <div class="flex items-baseline gap-1.5 mt-0.5">
+                            <span class="text-3xl sm:text-4xl font-extrabold tracking-tight drop-shadow-sm" id="card-points-display">0</span>
+                            <span class="text-xs sm:text-sm font-medium text-white/95">แต้ม</span>
+                        </div>
+                    </div>
+                    <div class="text-right shrink-0">
+                        <span class="text-[10px] sm:text-[11px] bg-white text-deepPurple px-2.5 sm:px-3 py-1 rounded-full font-bold shadow-sm inline-block">
+                            ระดับ: <span id="card-tier">Cute Member</span>
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- แท็บสลับดู: แลกของรางวัล / ประวัติแต้มและการแลก -->
+            <div class="bg-white rounded-3xl p-4 sm:p-6 shadow-soft border border-softBorder space-y-4 sm:space-y-5">
+                <div class="flex gap-1.5 sm:gap-2 p-1 bg-softBg rounded-2xl">
+                    <button onclick="switchCardTab('rewards')" id="tab-btn-rewards" class="flex-1 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-white text-deepPurple shadow-sm transition-all">
+                        🎁 แลกของรางวัล
+                    </button>
+                    <button onclick="switchCardTab('history')" id="tab-btn-history" class="flex-1 py-2.5 rounded-xl text-xs sm:text-sm font-medium text-mutedText hover:text-darkText transition-all">
+                        📜 ประวัติ & สถานะแลกของ
+                    </button>
+                </div>
+
+                <div id="card-tab-rewards" class="space-y-3">
+                    <div class="flex items-center justify-between text-xs text-deepPurple bg-pastelPurple/50 px-3.5 py-2.5 rounded-xl">
+                        <span>ℹ️ กติกา: กดแลกสำเร็จทันที แต้มจะถูกหักเมื่อแอดมินกดอนุมัติค่ะ</span>
+                    </div>
+                    <div id="customer-rewards-list" class="max-w-md mx-auto"></div>
+                </div>
+
+                <div id="card-tab-history" class="hidden space-y-3">
+                    <div id="customer-history-list" class="space-y-2.5"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. หน้ารีวิวจากลูกค้า (REVIEWS VIEW พร้อมกล่องสรุปคะแนนดาวและจำนวนรีวิว) -->
+        <section id="view-reviews" class="hidden space-y-4 sm:space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                    <h2 class="text-lg sm:text-xl font-bold text-darkText">รีวิวจากลูกค้าที่น่ารัก ⭐</h2>
+                    <p class="text-xs text-mutedText">ความประทับใจจากลูกค้าของ <span id="reviews-store-name">ร้านรับทำการบ้าน by Jeeranan</span></p>
+                </div>
+                <div class="flex items-center gap-2 self-start sm:self-auto">
+                    <button onclick="toggleWriteReviewForm()" class="text-xs font-bold text-white bg-gradient-to-r from-softPink to-softPurple active:scale-95 px-3.5 py-2.5 rounded-full shadow-sm flex items-center gap-1.5 transition-all">
+                        <i data-lucide="pen-square" class="w-3.5 h-3.5"></i>
+                        <span>เขียนรีวิวร้าน</span>
+                    </button>
+                    <button onclick="navigateTo('home')" class="text-xs font-semibold text-deepPurple bg-white border border-softBorder hover:bg-pastelPurple/50 active:scale-95 px-3.5 py-2.5 rounded-full transition-all flex items-center gap-1">
+                        <i data-lucide="home" class="w-3.5 h-3.5"></i>
+                        <span>กลับหน้าหลัก</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- กล่องสรุปคะแนนรีวิวทั้งหมด & คะแนนเฉลี่ยดาว -->
+            <div class="bg-white rounded-3xl p-4 sm:p-5 shadow-soft border border-softBorder flex items-center justify-between gap-3">
+                <div class="flex items-center gap-3 sm:gap-4">
+                    <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-gradient-to-br from-amber-50 to-pastelPink border border-amber-200/70 flex flex-col items-center justify-center shrink-0">
+                        <span id="review-avg-score" class="text-xl sm:text-2xl font-extrabold text-darkText leading-none">5.0</span>
+                        <span class="text-[10px] font-bold text-amber-500 mt-1">เต็ม 5 ดาว</span>
+                    </div>
+                    <div>
+                        <div id="review-avg-stars" class="flex items-center gap-0.5 text-amber-400"></div>
+                        <p class="text-xs sm:text-sm font-bold text-darkText mt-1">คะแนนความพึงพอใจเฉลี่ย</p>
+                        <p class="text-[11px] sm:text-xs text-mutedText">
+                            จากทั้งหมด <span id="review-total-count" class="font-extrabold text-deepPink">1</span> รีวิวของลูกค้าจริง
+                        </p>
+                    </div>
+                </div>
+                <div class="hidden sm:flex flex-col items-end text-right">
+                    <span class="text-[11px] font-bold bg-pastelPurple text-deepPurple px-3 py-1 rounded-full">
+                        ✨ รีวิวจากผู้ใช้บริการจริง
+                    </span>
+                </div>
+            </div>
+
+            <!-- ฟอร์มเขียนรีวิวร้าน -->
+            <div id="write-review-box" class="hidden bg-white p-4 sm:p-6 rounded-3xl shadow-soft border-2 border-pastelPink space-y-4">
+                <div class="flex items-center justify-between">
+                    <h3 class="font-bold text-sm sm:text-base text-darkText flex items-center gap-1.5">
+                        <i data-lucide="sparkles" class="w-4 h-4 text-deepPink"></i>
+                        เขียนรีวิวความประทับใจให้ทางร้าน
+                    </h3>
+                    <button type="button" onclick="toggleWriteReviewForm()" class="text-xs text-mutedText hover:text-darkText px-2 py-1">ปิด</button>
+                </div>
+                <form onsubmit="handleCustomerSubmitReview(event)" class="space-y-4">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 sm:gap-4">
+                        <div>
+                            <label class="block text-xs font-bold text-darkText mb-1">ชื่อของคุณ / ชื่อเล่น *</label>
+                            <input type="text" id="customer-review-name" required placeholder="เช่น น้องมิ้นท์"
+                                class="w-full px-4 py-2.5 rounded-xl bg-softBg border border-softBorder focus:border-deepPurple focus:outline-none text-base sm:text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-darkText mb-1">ให้คะแนนความประทับใจ</label>
+                            <div class="flex items-center gap-1 py-1" id="review-star-buttons">
+                                <button type="button" onclick="setCustomerReviewRating(1)" data-star="1" class="cust-star-btn p-1 text-amber-400 active:scale-110 transition-transform"><i data-lucide="star" class="w-6 h-6 fill-current"></i></button>
+                                <button type="button" onclick="setCustomerReviewRating(2)" data-star="2" class="cust-star-btn p-1 text-amber-400 active:scale-110 transition-transform"><i data-lucide="star" class="w-6 h-6 fill-current"></i></button>
+                                <button type="button" onclick="setCustomerReviewRating(3)" data-star="3" class="cust-star-btn p-1 text-amber-400 active:scale-110 transition-transform"><i data-lucide="star" class="w-6 h-6 fill-current"></i></button>
+                                <button type="button" onclick="setCustomerReviewRating(4)" data-star="4" class="cust-star-btn p-1 text-amber-400 active:scale-110 transition-transform"><i data-lucide="star" class="w-6 h-6 fill-current"></i></button>
+                                <button type="button" onclick="setCustomerReviewRating(5)" data-star="5" class="cust-star-btn p-1 text-amber-400 active:scale-110 transition-transform"><i data-lucide="star" class="w-6 h-6 fill-current"></i></button>
+                                <span id="cust-rating-label" class="text-xs font-semibold text-deepPink ml-1">5 ดาว</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-darkText mb-1">ข้อความรีวิว *</label>
+                        <textarea id="customer-review-comment" rows="3" required placeholder="เล่าความประทับใจในการใช้บริการได้เลยค่ะ..."
+                            class="w-full px-4 py-2.5 rounded-xl bg-softBg border border-softBorder focus:border-deepPurple focus:outline-none text-base sm:text-sm"></textarea>
+                    </div>
+                    <div class="flex justify-end gap-2">
+                        <button type="button" onclick="toggleWriteReviewForm()" class="px-4 py-2.5 rounded-xl bg-softBg text-mutedText text-xs font-semibold">ยกเลิก</button>
+                        <button type="submit" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-softPink to-softPurple text-white font-bold text-xs shadow-sm active:scale-95 transition-all">
+                            ส่งรีวิวเลย ✨
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <div id="reviews-list-container" class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4"></div>
+        </section>
+
+        <!-- 5. หน้าจัดการสำหรับแอดมิน (ADMIN PANEL VIEW) -->
+        <section id="view-admin" class="hidden space-y-5 sm:space-y-6">
+            <div class="bg-gradient-to-r from-[#F4B4D6] via-[#DFB8FA] to-[#C8A4F6] text-white rounded-3xl p-5 sm:p-6 shadow-soft flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 border-2 border-white">
+                <div>
+                    <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/30 text-white text-xs font-semibold mb-1">
+                        <i data-lucide="shield-check" class="w-3.5 h-3.5"></i> ระบบหลังบ้าน (Admin Only)
+                    </div>
+                    <h2 class="text-lg sm:text-xl font-bold drop-shadow-sm">จัดการร้านรับทำการบ้าน by Jeeranan</h2>
+                    <p class="text-xs text-white/95 mt-0.5">ออกบัตร แจกแต้ม อนุมัติรางวัล และแก้ไขข้อมูลร้าน/รูปภาพ</p>
+                </div>
+                <button onclick="navigateTo('home')" class="px-4 py-2 rounded-full bg-white text-deepPurple hover:bg-softBg text-xs font-bold transition-colors self-start sm:self-auto shadow-sm">
+                    กลับหน้าร้าน
+                </button>
+            </div>
+
+            <!-- ปุ่มออกบัตรใหม่ แยกบรรทัดออกมาให้เด่นกว่าปุ่มอื่น -->
+            <div>
+                <button onclick="switchAdminTab('create')" id="admin-tab-create" class="w-full py-3.5 px-5 rounded-2xl text-sm font-bold bg-gradient-to-r from-softPink to-softPurple text-white shadow-md shadow-purple-200 border-2 border-white flex items-center justify-center gap-2 transition-all active:scale-[0.99]">
+                    <i data-lucide="plus-circle" class="w-5 h-5"></i>
+                    <span>➕ ออกบัตรสะสมแต้มใหม่ให้ลูกค้า</span>
+                </button>
+            </div>
+
+            <!-- แท็บเมนูแอดมิน -->
+            <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1">
+                <button onclick="switchAdminTab('cards')" id="admin-tab-cards" class="px-4 py-2.5 rounded-full text-xs sm:text-sm font-bold bg-gradient-to-r from-softPink to-softPurple text-white shadow-sm whitespace-nowrap flex items-center gap-1.5">
+                    📇 บัตรลูกค้า & สร้างลิงก์แต้ม
+                </button>
+                <button onclick="switchAdminTab('approvals')" id="admin-tab-approvals" class="px-4 py-2.5 rounded-full text-xs sm:text-sm font-semibold bg-white text-mutedText border border-softBorder whitespace-nowrap flex items-center gap-1.5">
+                    <span>🎁 รออนุมัติแลกรางวัล</span>
+                    <span id="pending-approval-badge" class="bg-softPink text-white text-[10px] px-1.5 py-0.5 rounded-full font-bold">0</span>
+                </button>
+                <button onclick="switchAdminTab('branding')" id="admin-tab-branding" class="px-4 py-2.5 rounded-full text-xs sm:text-sm font-semibold bg-white text-mutedText border border-softBorder whitespace-nowrap flex items-center gap-1.5">
+                    ✏️ แก้ไขข้อมูลร้าน & รูปภาพ
+                </button>
+            </div>
+
+            <!-- แท็บ 1: รายชื่อบัตร & สร้างลิงก์ส่งให้ลูกค้ากดรับแต้ม -->
+            <div id="admin-section-cards" class="space-y-4">
+                <div id="admin-cards-list" class="space-y-4"></div>
+            </div>
+
+            <!-- แท็บ 2: รายการขอแลกของรางวัล -->
+            <div id="admin-section-approvals" class="hidden space-y-4">
+                <div class="bg-pastelPurple/60 border border-softPurple/40 rounded-2xl p-4 text-xs text-darkText">
+                    <b>กติการะบบ:</b> เมื่อลูกค้ากดแลกรางวัล ระบบจะขึ้นสถานะ "แลกสำเร็จ (รออนุมัติ)" โดย <b>ยังไม่หักแต้ม</b> จนกว่าแอดมินจะกดปุ่ม <b>"อนุมัติและหักแต้ม"</b> ด้านล่างนี้ค่ะ
+                </div>
+                <div id="admin-approvals-list" class="space-y-3"></div>
+            </div>
+
+            <!-- แท็บ 3: ฟอร์มออกบัตรสะสมแต้มใหม่ -->
+            <div id="admin-section-create" class="hidden bg-white rounded-3xl p-5 sm:p-6 shadow-soft border border-softBorder max-w-lg mx-auto">
+                <h3 class="text-base sm:text-lg font-bold text-darkText mb-1">ออกบัตรสะสมแต้มใบใหม่</h3>
+                <p class="text-xs text-mutedText mb-4 sm:mb-5">สร้างบัตรให้ลูกค้า ระบบจะออกรหัสบัตรและลิงก์ส่วนตัวให้โดยอัตโนมัติ</p>
+                <form onsubmit="handleAdminCreateCard(event)" class="space-y-4">
+                    <div>
+                        <label class="block text-xs font-bold text-darkText mb-1">ชื่อลูกค้า / ชื่อเล่น *</label>
+                        <input type="text" id="new-card-name" placeholder="เช่น น้องแพรว" required
+                            class="w-full px-4 py-2.5 rounded-xl bg-softBg border border-softBorder focus:border-deepPurple focus:outline-none text-base sm:text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-darkText mb-1">เบอร์โทรศัพท์ หรือ ไอดีไลน์ (ใช้ค้นหาบัตร) *</label>
+                        <input type="text" id="new-card-phone" placeholder="เช่น 0891234567" required
+                            class="w-full px-4 py-2.5 rounded-xl bg-softBg border border-softBorder focus:border-deepPurple focus:outline-none text-base sm:text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-darkText mb-1">แต้มเริ่มต้น (ใส่ 0 ได้)</label>
+                        <input type="number" id="new-card-points" value="0" min="0"
+                            class="w-full px-4 py-2.5 rounded-xl bg-softBg border border-softBorder focus:border-deepPurple focus:outline-none text-base sm:text-sm">
+                    </div>
+                    <button type="submit" class="w-full py-3 rounded-xl bg-gradient-to-r from-softPink to-softPurple text-white font-bold text-sm shadow-md transition-all">
+                        ✨ สร้างบัตรสะสมแต้ม
+                    </button>
+                </form>
+            </div>
+
+            <!-- แท็บ 4: แก้ไขข้อมูลร้าน & อัปโหลดโลโก้และแบนเนอร์ -->
+            <div id="admin-section-branding" class="hidden space-y-5 sm:space-y-6">
+                <div class="bg-white rounded-3xl p-5 sm:p-6 shadow-soft border border-softBorder space-y-4">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <h3 class="text-base font-bold text-darkText">1. แก้ไขชื่อร้าน & รายละเอียดหน้าร้าน</h3>
+                            <p class="text-xs text-mutedText">ข้อความที่แก้ไขจะอัปเดตใต้โลโก้หน้าร้านและบนบัตรสะสมแต้มทันที</p>
+                        </div>
+                        <button type="button" onclick="resetStoreInfo()" class="text-xs text-mutedText hover:text-deepPink underline shrink-0">คืนค่าเริ่มต้น</button>
+                    </div>
+                    <form onsubmit="saveStoreInfo(event)" class="space-y-4">
+                        <div>
+                            <label class="block text-xs font-bold text-darkText mb-1">ชื่อร้าน (แสดงใต้รูปโลโก้กึ่งกลาง)</label>
+                            <input type="text" id="edit-store-name" required
+                                class="w-full px-4 py-2.5 rounded-xl bg-softBg border border-softBorder focus:border-deepPurple focus:outline-none text-base sm:text-sm font-semibold text-darkText">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-darkText mb-1">ข้อความรายละเอียดร้าน (แสดงใต้ชื่อร้าน)</label>
+                            <textarea id="edit-store-desc" rows="2" required
+                                class="w-full px-4 py-2.5 rounded-xl bg-softBg border border-softBorder focus:border-deepPurple focus:outline-none text-base sm:text-sm text-darkText"></textarea>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-darkText mb-1">ป้ายกติกาการให้แต้ม</label>
+                            <input type="text" id="edit-store-rate" required
+                                class="w-full px-4 py-2.5 rounded-xl bg-softBg border border-softBorder focus:border-deepPurple focus:outline-none text-base sm:text-sm text-darkText">
+                        </div>
+                        <button type="submit" class="w-full py-3 rounded-xl bg-gradient-to-r from-softPink to-softPurple text-white font-bold text-sm shadow-sm transition-all">
+                            💾 บันทึกข้อมูลร้าน
+                        </button>
+                    </form>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
+                    <!-- อัปโหลดรูปโลโก้ร้าน -->
+                    <div class="bg-white rounded-3xl p-5 sm:p-6 shadow-soft border border-softBorder space-y-4">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <h3 class="text-base font-bold text-darkText">2. รูปโลโก้ร้าน (ทรงกลมขอบขาว)</h3>
+                                <p class="text-xs text-mutedText">แสดงกึ่งกลางขอบล่างแบนเนอร์</p>
+                            </div>
+                            <button onclick="resetCustomImage('logo')" class="text-xs text-mutedText hover:text-deepPink underline">คืนค่าเดิม</button>
+                        </div>
+
+                        <div class="flex flex-col items-center justify-center p-4 bg-softBg rounded-2xl border-2 border-dashed border-softPurple/50">
+                            <div class="w-20 h-20 rounded-full bg-white border-4 border-white shadow-md flex items-center justify-center overflow-hidden mb-3">
+                                <img id="admin-logo-preview" src="" alt="ตัวอย่างโลโก้" class="w-full h-full object-cover hidden">
+                                <i id="admin-logo-placeholder" data-lucide="image" class="w-7 h-7 text-softPurple"></i>
+                            </div>
+                            <label class="cursor-pointer px-4 py-2.5 rounded-full bg-gradient-to-r from-softPink to-softPurple text-white text-xs font-bold shadow-sm transition-all flex items-center gap-1.5">
+                                <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+                                <span>เลือกรูปโลโก้จากโทรศัพท์</span>
+                                <input type="file" accept="image/*" class="hidden" onchange="handleImageUpload(event, 'logo')">
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- อัปโหลดรูปแบนเนอร์ร้าน -->
+                    <div class="bg-white rounded-3xl p-5 sm:p-6 shadow-soft border border-softBorder space-y-4">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <h3 class="text-base font-bold text-darkText">3. รูปแบนเนอร์หน้าร้าน (1920×800)</h3>
+                                <p class="text-xs text-mutedText">แนะนำขนาด 1920×800 px</p>
+                            </div>
+                            <button onclick="resetCustomImage('banner')" class="text-xs text-mutedText hover:text-deepPink underline">คืนค่าเดิม</button>
+                        </div>
+
+                        <div class="flex flex-col items-center justify-center p-4 bg-softBg rounded-2xl border-2 border-dashed border-softPink/60">
+                            <div class="w-full aspect-[1920/800] rounded-2xl bg-white shadow-inner flex items-center justify-center overflow-hidden mb-3 border-2 border-white">
+                                <img id="admin-banner-preview" src="" alt="ตัวอย่างแบนเนอร์" class="w-full h-full object-cover hidden">
+                                <div id="admin-banner-placeholder" class="text-center text-mutedText">
+                                    <i data-lucide="image-plus" class="w-7 h-7 mx-auto text-softPink mb-1"></i>
+                                    <span class="text-[11px] block">สัดส่วน 1920 × 800 px</span>
+                                </div>
+                            </div>
+                            <label class="cursor-pointer px-4 py-2.5 rounded-full bg-gradient-to-r from-softPurple to-softPink text-white text-xs font-bold shadow-sm transition-all flex items-center gap-1.5">
+                                <i data-lucide="smartphone" class="w-3.5 h-3.5"></i>
+                                <span>เลือกรูปแบนเนอร์จากโทรศัพท์</span>
+                                <input type="file" accept="image/*" class="hidden" onchange="handleImageUpload(event, 'banner')">
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- ==================== JAVASCRIPT LOGIC ==================== -->
+    <script>
+        // 1. ข้อมูลเริ่มต้นและค่าคงที่
+        const DEFAULT_STORE_INFO = {
+            name: 'ร้านรับทำการบ้าน by Jeeranan',
+            desc: 'จ้างงานครบทุก 1 บาท รับทันที 1 แต้ม! สะสมครบแลกรับส่วนลดค่าจ้างและของแถมสุดพิเศษได้เลยค่ะ 💜💗',
+            rate: '1 บาท = 1 แต้ม'
+        };
+
+        const REWARDS_CATALOG = [
+            { id: 'REW-1', title: 'ส่วนลด 20 บาท', points: 300, icon: 'tag', desc: 'สะสมแต้มครบ 300 แต้ม แลกรับส่วนลด 20 บาท' }
+        ];
+
+        let cardsDB = [
+            {
+                id: 'JEE-001',
+                name: 'คุณน้ำหวาน',
+                phone: '0812345678',
+                points: 350,
+                history: [
+                    { date: '01/12/2026', text: 'รับแต้มจากลิงก์ (ค่าจ้าง 350 บาท)', amount: '+350', type: 'earn' }
+                ]
+            },
+            {
+                id: 'JEE-002',
+                name: 'คุณมายด์',
+                phone: '0898765432',
+                points: 120,
+                history: [
+                    { date: '03/12/2026', text: 'รับแต้มจากลิงก์ (ค่าจ้าง 120 บาท)', amount: '+120', type: 'earn' }
+                ]
+            }
+        ];
+
+        let reviewsDB = [
+            {
+                name: 'คุณน้ำหวาน',
+                badge: 'รีวิวแล้ว • สมาชิกสะสมแต้ม',
+                rating: 5,
+                comment: 'ร้านน่ารักมากเลยค่ะ งานเสร็จไว เรียบร้อย แอดมินส่งลิงก์สะสมแต้มมาให้กดรับง่ายมาก แป๊บเดียวสะสมครบแลกส่วนลดแล้วค่า 💜💗'
+            }
+        ];
+
+        let claimLinksDB = [
+            { token: 'GIFT50-DEMO', cardId: 'JEE-002', points: 50, note: 'งานทำการบ้าน 50 บาท', claimed: false }
+        ];
+
+        let redemptionsDB = [
+            {
+                id: 'REQ-101',
+                cardId: 'JEE-001',
+                customerName: 'คุณน้ำหวาน',
+                rewardId: 'REW-1',
+                rewardTitle: 'ส่วนลด 20 บาท',
+                pointsCost: 300,
+                status: 'pending',
+                date: '04/12/2026 09:30'
+            }
+        ];
+
+        const STORAGE_LOGO_KEY = 'jeeranan_custom_logo_v2';
+        const STORAGE_BANNER_KEY = 'jeeranan_custom_banner_v2';
+        const STORAGE_STORE_INFO_KEY = 'jeeranan_store_info_v2';
+
+        let storeInfo = { ...DEFAULT_STORE_INFO };
+        let currentView = 'home';
+        let activeCardId = null;
+        let activeClaimToken = null;
+        let isAdminLoggedIn = false;
+        let selectedCustomerStar = 5;
+
+        // 2. เริ่มต้นทำงานเมื่อโหลดหน้าเว็บ
+        window.onload = function() {
+            lucide.createIcons();
+            loadStoreInfo();
+            loadCustomBranding();
+            renderHomeRewards();
+            renderSampleCards();
+            renderReviewsList();
+            updateAdminBadge();
+
+            const urlParams = new URLSearchParams(window.location.search);
+            const cardParam = urlParams.get('card');
+            const claimParam = urlParams.get('claim');
+
+            if (claimParam) {
+                openClaimLink(claimParam);
+            } else if (cardParam) {
+                openCustomerCard(cardParam);
+            } else {
+                navigateTo('home');
+            }
+        };
+
+        // 3. จัดการข้อมูลร้านและรูปภาพ
+        function loadStoreInfo() {
+            try {
+                const saved = localStorage.getItem(STORAGE_STORE_INFO_KEY);
+                if (saved) {
+                    storeInfo = { ...DEFAULT_STORE_INFO, ...JSON.parse(saved) };
+                }
+            } catch (e) { console.warn('Load store info error:', e); }
+            applyStoreInfoToUI();
+        }
+
+        function applyStoreInfoToUI() {
+            document.title = `${storeInfo.name} - บัตรสะสมแต้ม`;
+            const navName = document.getElementById('navbar-store-name');
+            const heroName = document.getElementById('hero-store-name');
+            const heroDesc = document.getElementById('hero-store-desc');
+            const rateBadge = document.getElementById('home-rate-badge');
+            const cardStoreName = document.getElementById('card-store-name');
+            const reviewsStoreName = document.getElementById('reviews-store-name');
+
+            if (navName) navName.innerText = storeInfo.name;
+            if (heroName) heroName.innerText = storeInfo.name;
+            if (heroDesc) heroDesc.innerText = storeInfo.desc;
+            if (rateBadge) rateBadge.innerText = storeInfo.rate;
+            if (cardStoreName) cardStoreName.innerText = storeInfo.name;
+            if (reviewsStoreName) reviewsStoreName.innerText = storeInfo.name;
+
+            const editName = document.getElementById('edit-store-name');
+            const editDesc = document.getElementById('edit-store-desc');
+            const editRate = document.getElementById('edit-store-rate');
+            if (editName) editName.value = storeInfo.name;
+            if (editDesc) editDesc.value = storeInfo.desc;
+            if (editRate) editRate.value = storeInfo.rate;
+        }
+
+        function saveStoreInfo(e) {
+            e.preventDefault();
+            const newName = document.getElementById('edit-store-name').value.trim();
+            const newDesc = document.getElementById('edit-store-desc').value.trim();
+            const newRate = document.getElementById('edit-store-rate').value.trim();
+            if (!newName) return;
+
+            storeInfo = {
+                name: newName,
+                desc: newDesc || DEFAULT_STORE_INFO.desc,
+                rate: newRate || DEFAULT_STORE_INFO.rate
+            };
+
+            try {
+                localStorage.setItem(STORAGE_STORE_INFO_KEY, JSON.stringify(storeInfo));
+            } catch (err) { console.warn('Save store info failed:', err); }
+
+            applyStoreInfoToUI();
+            showToast('บันทึกชื่อร้านและรายละเอียดเรียบร้อยแล้วค่ะ 💜', 'success');
+        }
+
+        function resetStoreInfo() {
+            storeInfo = { ...DEFAULT_STORE_INFO };
+            try { localStorage.removeItem(STORAGE_STORE_INFO_KEY); } catch (e) {}
+            applyStoreInfoToUI();
+            showToast('คืนค่าชื่อร้านและรายละเอียดเริ่มต้นเรียบร้อยค่ะ', 'info');
+        }
+
+        function loadCustomBranding() {
+            try {
+                const savedLogo = localStorage.getItem(STORAGE_LOGO_KEY);
+                const savedBanner = localStorage.getItem(STORAGE_BANNER_KEY);
+                applyBrandingImages(savedLogo, savedBanner);
+            } catch (e) {
+                console.warn('Storage access error:', e);
+            }
+        }
+
+        function applyBrandingImages(logoDataUrl, bannerDataUrl) {
+            const navLogo = document.getElementById('navbar-logo-img');
+            const navFallback = document.getElementById('navbar-logo-fallback');
+            const heroLogo = document.getElementById('hero-logo-img');
+            const heroFallback = document.getElementById('hero-logo-fallback');
+            const adminLogo = document.getElementById('admin-logo-preview');
+            const adminLogoPh = document.getElementById('admin-logo-placeholder');
+
+            if (logoDataUrl) {
+                [navLogo, heroLogo, adminLogo].forEach(img => {
+                    if (img) { img.src = logoDataUrl; img.classList.remove('hidden'); }
+                });
+                [navFallback, heroFallback, adminLogoPh].forEach(el => {
+                    if (el) el.classList.add('hidden');
+                });
+            } else {
+                [navLogo, heroLogo, adminLogo].forEach(img => {
+                    if (img) { img.src = ''; img.classList.add('hidden'); }
+                });
+                [navFallback, heroFallback, adminLogoPh].forEach(el => {
+                    if (el) el.classList.remove('hidden');
+                });
+            }
+
+            const homeBanner = document.getElementById('home-banner-img');
+            const homeBannerFb = document.getElementById('home-banner-fallback');
+            const adminBanner = document.getElementById('admin-banner-preview');
+            const adminBannerPh = document.getElementById('admin-banner-placeholder');
+
+            if (bannerDataUrl) {
+                [homeBanner, adminBanner].forEach(img => {
+                    if (img) { img.src = bannerDataUrl; img.classList.remove('hidden'); }
+                });
+                [homeBannerFb, adminBannerPh].forEach(el => {
+                    if (el) el.classList.add('hidden');
+                });
+            } else {
+                [homeBanner, adminBanner].forEach(img => {
+                    if (img) { img.src = ''; img.classList.add('hidden'); }
+                });
+                [homeBannerFb, adminBannerPh].forEach(el => {
+                    if (el) el.classList.remove('hidden');
+                });
+            }
+        }
+
+        function handleImageUpload(event, type) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const img = new Image();
+                img.onload = function() {
+                    const canvas = document.createElement('canvas');
+                    const ctx = canvas.getContext('2d');
+
+                    if (type === 'logo') {
+                        const maxSize = 400;
+                        let w = img.width, h = img.height;
+                        if (w > maxSize || h > maxSize) {
+                            if (w > h) { h = Math.round((h * maxSize) / w); w = maxSize; }
+                            else { w = Math.round((w * maxSize) / h); h = maxSize; }
+                        }
+                        canvas.width = w;
+                        canvas.height = h;
+                        ctx.drawImage(img, 0, 0, w, h);
+                        const compressed = canvas.toDataURL('image/jpeg', 0.85);
+                        try { localStorage.setItem(STORAGE_LOGO_KEY, compressed); } catch (err) {}
+                        applyBrandingImages(compressed, localStorage.getItem(STORAGE_BANNER_KEY));
+                        showToast('อัปเดตรูปโลโก้ร้านเรียบร้อยแล้วค่ะ 💜', 'success');
+                    } else if (type === 'banner') {
+                        const targetW = 1280;
+                        const targetH = Math.round((1280 * 800) / 1920);
+                        canvas.width = targetW;
+                        canvas.height = targetH;
+                        ctx.drawImage(img, 0, 0, targetW, targetH);
+                        const compressed = canvas.toDataURL('image/jpeg', 0.85);
+                        try { localStorage.setItem(STORAGE_BANNER_KEY, compressed); } catch (err) {}
+                        applyBrandingImages(localStorage.getItem(STORAGE_LOGO_KEY), compressed);
+                        showToast('อัปเดตรูปแบนเนอร์ 1920×800 เรียบร้อยแล้วค่ะ 💗', 'success');
+                    }
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+            event.target.value = '';
+        }
+
+        function resetCustomImage(type) {
+            if (type === 'logo') {
+                try { localStorage.removeItem(STORAGE_LOGO_KEY); } catch (e) {}
+                applyBrandingImages(null, localStorage.getItem(STORAGE_BANNER_KEY));
+                showToast('คืนค่าโลโก้เริ่มต้นเรียบร้อยค่ะ', 'info');
+            } else {
+                try { localStorage.removeItem(STORAGE_BANNER_KEY); } catch (e) {}
+                applyBrandingImages(localStorage.getItem(STORAGE_LOGO_KEY), null);
+                showToast('คืนค่าแบนเนอร์เริ่มต้นเรียบร้อยค่ะ', 'info');
+            }
+        }
+
+        // 4. ระบบนำทาง (Navigation)
+        function navigateTo(viewName) {
+            currentView = viewName;
+            const views = ['home', 'search', 'card', 'reviews', 'admin'];
+            views.forEach(v => {
+                const el = document.getElementById(`view-${v}`);
+                if (el) el.classList.add('hidden');
+            });
+            const target = document.getElementById(`view-${viewName}`);
+            if (target) target.classList.remove('hidden');
+
+            const headerAdminText = document.getElementById('header-admin-text');
+            if (headerAdminText) {
+                if (viewName === 'admin') {
+                    headerAdminText.innerText = 'สลับมุมมองลูกค้า';
+                } else {
+                    headerAdminText.innerText = isAdminLoggedIn ? 'หน้าแอดมิน' : 'เข้าสู่ระบบแอดมิน';
+                }
+            }
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            lucide.createIcons();
+        }
+
+        // 5. ฟังก์ชันฝั่งลูกค้า (หน้าหลัก, ค้นหาบัตร, ดูบัตร, แลกรางวัล)
+        function renderHomeRewards() {
+            const container = document.getElementById('home-rewards-preview');
+            if (!container) return;
+            container.innerHTML = REWARDS_CATALOG.map(r => `
+                <div class="bg-softBg rounded-2xl p-4 sm:p-5 border border-softBorder flex flex-col justify-between text-center">
+                    <div>
+                        <div class="w-11 h-11 rounded-2xl bg-gradient-to-tr from-pastelPink to-pastelPurple text-deepPurple flex items-center justify-center mx-auto mb-3">
+                            <i data-lucide="${r.icon}" class="w-5 h-5"></i>
+                        </div>
+                        <h4 class="font-bold text-sm sm:text-base text-darkText">${r.title}</h4>
+                        <p class="text-xs text-mutedText mt-1">${r.desc}</p>
+                    </div>
+                    <div class="mt-4 pt-3 border-t border-softBorder flex items-center justify-center gap-2">
+                        <span class="text-xs font-extrabold text-deepPink bg-white px-3 py-1 rounded-full border border-pastelPink">ใช้ ${r.points} แต้ม</span>
+                    </div>
+                </div>
+            `).join('');
+            lucide.createIcons();
+        }
+
+        function renderSampleCards() {
+            const container = document.getElementById('sample-cards-list');
+            if (!container) return;
+            container.innerHTML = cardsDB.map(c => `
+                <button onclick="openCustomerCard('${c.id}')" class="text-xs bg-softBg hover:bg-pastelPurple/50 text-darkText px-3 py-2 rounded-xl border border-softBorder transition-colors flex items-center gap-1.5">
+                    <span>${c.id} (${c.name})</span>
+                </button>
+            `).join('');
+        }
+
+        function handleSearchCard(e) {
+            e.preventDefault();
+            const query = document.getElementById('search-input').value.trim().toLowerCase();
+            if (!query) return;
+
+            const found = cardsDB.find(c => 
+                c.id.toLowerCase() === query || 
+                c.phone.includes(query) || 
+                c.name.toLowerCase().includes(query)
+            );
+
+            if (found) {
+                activeClaimToken = null;
+                openCustomerCard(found.id);
+            } else {
+                showToast('ไม่พบข้อมูลบัตร กรุณาตรวจสอบรหัสบัตรหรือเบอร์โทรอีกครั้งนะคะ', 'error');
+            }
+        }
+
+        function openCustomerCard(cardId) {
+            const card = cardsDB.find(c => c.id.toUpperCase() === cardId.toUpperCase());
+            if (!card) {
+                showToast('ไม่พบรหัสบัตรนี้ในระบบค่ะ', 'error');
+                navigateTo('search');
+                return;
+            }
+
+            activeCardId = card.id;
+
+            document.getElementById('card-customer-name').innerText = card.name;
+            document.getElementById('card-customer-phone').innerText = card.phone;
+            document.getElementById('card-id-display').innerText = card.id;
+            document.getElementById('card-points-display').innerText = card.points;
+            document.getElementById('card-tier').innerText = card.points >= 500 ? 'VIP Scholar 👑' : (card.points >= 200 ? 'Smart Member 💜' : 'Cute Member 🌸');
+
+            const claimBanner = document.getElementById('claim-banner');
+            if (activeClaimToken) {
+                const claimObj = claimLinksDB.find(l => l.token === activeClaimToken);
+                if (claimObj && !claimObj.claimed && claimObj.cardId === card.id) {
+                    claimBanner.classList.remove('hidden');
+                    document.getElementById('claim-title').innerText = `คุณได้รับ +${claimObj.points} แต้ม จากทางร้าน!`;
+                    document.getElementById('claim-note').innerText = `รายการ: ${claimObj.note} • กดปุ่มด้านล่างเพื่อรับแต้มเข้าบัตรได้เลย`;
+                } else {
+                    claimBanner.classList.add('hidden');
+                }
+            } else {
+                claimBanner.classList.add('hidden');
+            }
+
+            renderCustomerRewards(card);
+            renderCustomerHistory(card);
+            switchCardTab('rewards');
+            navigateTo('card');
+        }
+
+        function openClaimLink(token) {
+            const claimObj = claimLinksDB.find(l => l.token === token);
+            if (!claimObj) {
+                showToast('ลิงก์รับแต้มไม่ถูกต้องหรือหมดอายุแล้วค่ะ', 'error');
+                navigateTo('search');
+                return;
+            }
+            if (claimObj.claimed) {
+                showToast('ลิงก์นี้ถูกกดรับแต้มไปแล้วค่ะ กำลังเปิดหน้าบัตรของคุณ...', 'info');
+                activeClaimToken = null;
+                openCustomerCard(claimObj.cardId);
+                return;
+            }
+            activeClaimToken = token;
+            openCustomerCard(claimObj.cardId);
+        }
+
+        function claimPendingPoints() {
+            if (!activeClaimToken) return;
+            const claimObj = claimLinksDB.find(l => l.token === activeClaimToken);
+            if (!claimObj || claimObj.claimed) return;
+
+            const card = cardsDB.find(c => c.id === claimObj.cardId);
+            if (!card) return;
+
+            card.points += claimObj.points;
+            claimObj.claimed = true;
+            const today = new Date().toLocaleDateString('th-TH');
+            card.history.unshift({
+                date: today,
+                text: `รับแต้มจากลิงก์ (${claimObj.note})`,
+                amount: `+${claimObj.points}`,
+                type: 'earn'
+            });
+
+            activeClaimToken = null;
+            showToast(`เย้! รับเพิ่ม +${claimObj.points} แต้มเข้าบัตรสำเร็จแล้ว 🎉`, 'success');
+            openCustomerCard(card.id);
+        }
+
+        function switchCardTab(tab) {
+            const btnRewards = document.getElementById('tab-btn-rewards');
+            const btnHistory = document.getElementById('tab-btn-history');
+            const secRewards = document.getElementById('card-tab-rewards');
+            const secHistory = document.getElementById('card-tab-history');
+
+            if (tab === 'rewards') {
+                btnRewards.className = 'flex-1 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-white text-deepPurple shadow-sm transition-all';
+                btnHistory.className = 'flex-1 py-2.5 rounded-xl text-xs sm:text-sm font-medium text-mutedText hover:text-darkText transition-all';
+                secRewards.classList.remove('hidden');
+                secHistory.classList.add('hidden');
+            } else {
+                btnHistory.className = 'flex-1 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-white text-deepPurple shadow-sm transition-all';
+                btnRewards.className = 'flex-1 py-2.5 rounded-xl text-xs sm:text-sm font-medium text-mutedText hover:text-darkText transition-all';
+                secHistory.classList.remove('hidden');
+                secRewards.classList.add('hidden');
+            }
+        }
+
+        function renderCustomerRewards(card) {
+            const container = document.getElementById('customer-rewards-list');
+            if (!container) return;
+            const pendingPoints = redemptionsDB
+                .filter(r => r.cardId === card.id && r.status === 'pending')
+                .reduce((sum, r) => sum + r.pointsCost, 0);
+            const availableForRedeem = card.points - pendingPoints;
+
+            container.innerHTML = REWARDS_CATALOG.map(r => {
+                const canRedeem = availableForRedeem >= r.points;
+                return `
+                    <div class="border border-softBorder rounded-2xl p-4 sm:p-5 flex flex-col justify-between bg-softBg/60">
+                        <div>
+                            <div class="flex items-center justify-between mb-2">
+                                <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-pastelPink to-pastelPurple text-deepPurple flex items-center justify-center">
+                                    <i data-lucide="${r.icon}" class="w-5 h-5"></i>
+                                </div>
+                                <span class="text-xs font-extrabold text-deepPink bg-white px-2.5 py-1 rounded-full border border-pastelPink">
+                                    ใช้ ${r.points} แต้ม
+                                </span>
+                            </div>
+                            <h4 class="font-bold text-darkText text-sm sm:text-base">${r.title}</h4>
+                            <p class="text-xs text-mutedText mt-1">${r.desc}</p>
+                        </div>
+                        <button onclick="confirmRedeemReward('${r.id}')" ${!canRedeem ? 'disabled' : ''}
+                            class="mt-4 w-full py-3 rounded-xl text-xs font-bold transition-all ${
+                                canRedeem 
+                                ? 'bg-gradient-to-r from-softPink to-softPurple text-white shadow-sm active:scale-[0.99]' 
+                                : 'bg-softBorder text-mutedText/70 cursor-not-allowed'
+                            }">
+                            ${canRedeem ? '🎁 กดแลกของรางวัล' : `แต้มไม่พอ (ขาดอีก ${r.points - availableForRedeem} แต้ม)`}
+                        </button>
+                    </div>
+                `;
+            }).join('');
+            lucide.createIcons();
+        }
+
+        function confirmRedeemReward(rewardId) {
+            const card = cardsDB.find(c => c.id === activeCardId);
+            const reward = REWARDS_CATALOG.find(r => r.id === rewardId);
+            if (!card || !reward) return;
+
+            openModal({
+                icon: 'gift',
+                title: `ยืนยันแลก "${reward.title}"?`,
+                desc: `ระบบจะบันทึกการแลกสำเร็จทันที และจะทำการหัก ${reward.points} แต้มเมื่อแอดมินกดอนุมัติรายการค่ะ`,
+                confirmText: 'ยืนยันแลกเลย!',
+                onConfirm: () => {
+                    const now = new Date();
+                    const dateStr = `${now.toLocaleDateString('th-TH')} ${now.toTimeString().slice(0,5)}`;
+                    
+                    const newReq = {
+                        id: 'REQ-' + Math.floor(100 + Math.random() * 900),
+                        cardId: card.id,
+                        customerName: card.name,
+                        rewardId: reward.id,
+                        rewardTitle: reward.title,
+                        pointsCost: reward.points,
+                        status: 'pending',
+                        date: dateStr
+                    };
+                    redemptionsDB.unshift(newReq);
+
+                    card.history.unshift({
+                        date: dateStr,
+                        text: `แลกรางวัล: ${reward.title} (รออนุมัติหักแต้ม)`,
+                        amount: `รอหัก ${reward.points}`,
+                        type: 'pending',
+                        reqId: newReq.id
+                    });
+
+                    updateAdminBadge();
+                    openCustomerCard(card.id);
+                    switchCardTab('history');
+                    showToast('แลกของรางวัลสำเร็จ! กรุณารอแอดมินอนุมัติและหักแต้มนะคะ 💜', 'success');
+                }
+            });
+        }
+
+        function renderCustomerHistory(card) {
+            const container = document.getElementById('customer-history-list');
+            if (!container) return;
+            if (!card.history || card.history.length === 0) {
+                container.innerHTML = `<p class="text-center text-xs text-mutedText py-6">ยังไม่มีประวัติรายการค่ะ</p>`;
+                return;
+            }
+            container.innerHTML = card.history.map(h => {
+                let badgeClass = 'bg-emerald-100 text-emerald-700';
+                if (h.type === 'pending') badgeClass = 'bg-amber-100 text-amber-700';
+                if (h.type === 'redeem') badgeClass = 'bg-rose-100 text-rose-700';
+                return `
+                    <div class="flex items-center justify-between gap-2 p-3 rounded-2xl bg-softBg border border-softBorder">
+                        <div class="min-w-0">
+                            <p class="text-xs font-bold text-darkText truncate">${h.text}</p>
+                            <span class="text-[10px] text-mutedText">${h.date}</span>
+                        </div>
+                        <span class="text-xs font-bold px-2.5 py-1 rounded-xl shrink-0 ${badgeClass}">
+                            ${h.amount} แต้ม
+                        </span>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // 6. ฟังก์ชันระบบรีวิว (เขียนรีวิว + สรุปคะแนนดาวและจำนวนรีวิว)
+        function toggleWriteReviewForm() {
+            const box = document.getElementById('write-review-box');
+            if (!box) return;
+            box.classList.toggle('hidden');
+            if (!box.classList.contains('hidden')) {
+                setCustomerReviewRating(5);
+                lucide.createIcons();
+            }
+        }
+
+        function setCustomerReviewRating(star) {
+            selectedCustomerStar = star;
+            const label = document.getElementById('cust-rating-label');
+            if (label) label.innerText = `${star} ดาว`;
+
+            document.querySelectorAll('.cust-star-btn').forEach(btn => {
+                const s = parseInt(btn.getAttribute('data-star'));
+                if (s <= star) {
+                    btn.classList.remove('text-gray-300');
+                    btn.classList.add('text-amber-400');
+                } else {
+                    btn.classList.remove('text-amber-400');
+                    btn.classList.add('text-gray-300');
+                }
+            });
+        }
+
+        function handleCustomerSubmitReview(e) {
+            e.preventDefault();
+            const nameInput = document.getElementById('customer-review-name');
+            const commentInput = document.getElementById('customer-review-comment');
+            const name = nameInput.value.trim();
+            const comment = commentInput.value.trim();
+            if (!name || !comment) return;
+
+            reviewsDB.unshift({
+                name: name.startsWith('คุณ') || name.startsWith('น้อง') ? name : `คุณ${name}`,
+                badge: 'รีวิวจากลูกค้าจริง ✨',
+                rating: selectedCustomerStar,
+                comment: comment
+            });
+
+            nameInput.value = '';
+            commentInput.value = '';
+            toggleWriteReviewForm();
+            renderReviewsList();
+            showToast('ขอบคุณสำหรับรีวิวที่น่ารักนะคะ 💕', 'success');
+        }
+
+        function renderReviewsList() {
+            const container = document.getElementById('reviews-list-container');
+            const totalCount = reviewsDB.length;
+            const totalStars = reviewsDB.reduce((sum, r) => sum + (Number(r.rating) || 5), 0);
+            const avgScore = totalCount > 0 ? (totalStars / totalCount).toFixed(1) : '0.0';
+
+            const homeBadge = document.getElementById('home-review-summary-badge');
+            if (homeBadge) {
+                homeBadge.innerText = `⭐ ${avgScore} (${totalCount} รีวิว)`;
+            }
+
+            const avgScoreEl = document.getElementById('review-avg-score');
+            const totalCountEl = document.getElementById('review-total-count');
+            const avgStarsEl = document.getElementById('review-avg-stars');
+            if (avgScoreEl) avgScoreEl.innerText = avgScore;
+            if (totalCountEl) totalCountEl.innerText = totalCount;
+            if (avgStarsEl) {
+                const roundedStars = Math.round(Number(avgScore));
+                let avgStarsHtml = '';
+                for (let i = 1; i <= 5; i++) {
+                    avgStarsHtml += `<i data-lucide="star" class="w-4 h-4 sm:w-5 sm:h-5 ${i <= roundedStars ? 'fill-current text-amber-400' : 'text-gray-200'}"></i>`;
+                }
+                avgStarsEl.innerHTML = avgStarsHtml;
+            }
+
+            if (!container) return;
+            container.innerHTML = reviewsDB.map(rev => {
+                const firstChar = rev.name.replace(/^(คุณ|น้อง)/, '').trim().charAt(0) || 'ล';
+                let starsHtml = '';
+                for (let i = 1; i <= 5; i++) {
+                    starsHtml += `<i data-lucide="star" class="w-4 h-4 ${i <= rev.rating ? 'fill-current text-amber-400' : 'text-gray-200'}"></i>`;
+                }
+                return `
+                    <div class="bg-white p-4 sm:p-5 rounded-3xl shadow-soft border border-softBorder space-y-2.5 sm:space-y-3">
+                        <div class="flex items-center justify-between gap-2">
+                            <div class="flex items-center gap-2.5 min-w-0">
+                                <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-gradient-to-tr from-pastelPink to-pastelPurple flex items-center justify-center font-bold text-deepPurple shrink-0">${firstChar}</div>
+                                <div class="min-w-0">
+                                    <h4 class="font-bold text-sm text-darkText truncate">${rev.name}</h4>
+                                    <span class="text-[11px] text-mutedText block truncate">${rev.badge}</span>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-1 shrink-0">
+                                <div class="flex">${starsHtml}</div>
+                                <span class="text-[11px] font-bold text-amber-500 ml-0.5">(${rev.rating})</span>
+                            </div>
+                        </div>
+                        <p class="text-xs sm:text-sm text-mutedText leading-relaxed">"${rev.comment}"</p>
+                    </div>
+                `;
+            }).join('');
+            lucide.createIcons();
+        }
+
+        // 7. ฟังก์ชันระบบแอดมิน (ADMIN PANEL)
+        function toggleAdminMode() {
+            if (currentView === 'admin') {
+                navigateTo('home');
+                return;
+            }
+            if (isAdminLoggedIn) {
+                openAdminPanel();
+            } else {
+                openModal({
+                    icon: 'lock',
+                    title: 'เข้าสู่ระบบแอดมิน',
+                    desc: 'กรุณากรอกรหัสผ่านร้านค้า (รหัสตัวอย่างคือ 1234)',
+                    showInput: true,
+                    inputPlaceholder: 'กรอกรหัสผ่าน 1234',
+                    confirmText: 'เข้าสู่ระบบ',
+                    onConfirm: (val) => {
+                        if (val === '1234') {
+                            isAdminLoggedIn = true;
+                            showToast('เข้าสู่ระบบแอดมินเรียบร้อยค่ะ ✨', 'success');
+                            openAdminPanel();
+                        } else {
+                            showToast('รหัสผ่านไม่ถูกต้อง (ลองใส่ 1234 นะคะ)', 'error');
+                        }
+                    }
+                });
+            }
+        }
+
+        function openAdminPanel() {
+            renderAdminCardsList();
+            renderAdminApprovalsList();
+            switchAdminTab('cards');
+            navigateTo('admin');
+        }
+
+        function switchAdminTab(tab) {
+            const tabs = ['cards', 'approvals', 'branding'];
+            tabs.forEach(t => {
+                const btn = document.getElementById(`admin-tab-${t}`);
+                const sec = document.getElementById(`admin-section-${t}`);
+                if (!btn || !sec) return;
+                if (t === tab) {
+                    btn.className = 'px-4 py-2.5 rounded-full text-xs sm:text-sm font-bold bg-gradient-to-r from-softPink to-softPurple text-white shadow-sm whitespace-nowrap flex items-center gap-1.5';
+                    sec.classList.remove('hidden');
+                } else {
+                    btn.className = 'px-4 py-2.5 rounded-full text-xs sm:text-sm font-semibold bg-white text-mutedText border border-softBorder whitespace-nowrap flex items-center gap-1.5';
+                    sec.classList.add('hidden');
+                }
+            });
+
+            const createSec = document.getElementById('admin-section-create');
+            if (createSec) {
+                if (tab === 'create') {
+                    createSec.classList.remove('hidden');
+                } else {
+                    createSec.classList.add('hidden');
+                }
+            }
+            lucide.createIcons();
+        }
+
+        function handleAdminCreateCard(e) {
+            e.preventDefault();
+            const name = document.getElementById('new-card-name').value.trim();
+            const phone = document.getElementById('new-card-phone').value.trim();
+            const points = parseInt(document.getElementById('new-card-points').value) || 0;
+
+            const newId = 'JEE-' + String(cardsDB.length + 1).padStart(3, '0');
+            const today = new Date().toLocaleDateString('th-TH');
+
+            const newCard = {
+                id: newId,
+                name: name,
+                phone: phone,
+                points: points,
+                history: points > 0 ? [{ date: today, text: 'แอดมินออกบัตรพร้อมแต้มเริ่มต้น', amount: `+${points}`, type: 'earn' }] : []
+            };
+
+            cardsDB.unshift(newCard);
+            renderSampleCards();
+            e.target.reset();
+            
+            showToast(`ออกบัตร ${newId} ให้คุณ ${name} สำเร็จแล้ว!`, 'success');
+            renderAdminCardsList();
+            switchAdminTab('cards');
+        }
+
+        function renderAdminCardsList() {
+            const container = document.getElementById('admin-cards-list');
+            if (!container) return;
+            container.innerHTML = cardsDB.map(c => {
+                const baseUrl = window.location.href.split('?')[0];
+                const personalCardUrl = `${baseUrl}?card=${c.id}`;
+                const unclaimedLinks = claimLinksDB.filter(l => l.cardId === c.id && !l.claimed);
+
+                return `
+                    <div class="bg-white rounded-3xl p-4 sm:p-5 shadow-soft border border-softBorder space-y-4">
+                        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-softBorder pb-3">
+                            <div>
+                                <div class="flex items-center gap-2 flex-wrap">
+                                    <span class="font-mono text-xs font-bold bg-pastelPurple text-deepPurple px-2.5 py-0.5 rounded-lg">${c.id}</span>
+                                    <h4 class="font-bold text-darkText text-base">${c.name}</h4>
+                                </div>
+                                <p class="text-xs text-mutedText mt-0.5">เบอร์/ไอดี: ${c.phone}</p>
+                            </div>
+                            <div class="text-right">
+                                <span class="text-xs text-mutedText block">แต้มคงเหลือ</span>
+                                <span class="text-lg sm:text-xl font-extrabold text-deepPink">${c.points} แต้ม</span>
+                            </div>
+                        </div>
+
+                        <div class="bg-softBg rounded-2xl p-3.5 sm:p-4 border border-softBorder space-y-3">
+                            <p class="text-xs font-bold text-darkText flex items-center gap-1.5">
+                                <i data-lucide="link" class="w-3.5 h-3.5 text-deepPurple shrink-0"></i>
+                                <span>สร้างลิงก์แจกแต้มให้ ${c.name} กดรับ (เช่น งาน 50 บาท = 50 แต้ม)</span>
+                            </p>
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                                <input type="number" id="grant-pts-${c.id}" placeholder="จำนวนแต้ม (เช่น 50)" min="1"
+                                    class="px-3 py-2.5 rounded-xl bg-white border border-softBorder text-base sm:text-xs focus:border-deepPurple focus:outline-none">
+                                <input type="text" id="grant-note-${c.id}" placeholder="หมายเหตุ (เช่น งาน 50 บาท)"
+                                    class="px-3 py-2.5 rounded-xl bg-white border border-softBorder text-base sm:text-xs focus:border-deepPurple focus:outline-none">
+                                <button onclick="generateClaimLinkForCustomer('${c.id}')"
+                                    class="py-2.5 px-3 rounded-xl bg-gradient-to-r from-softPink to-softPurple text-white font-bold text-xs transition-all flex items-center justify-center gap-1 shadow-sm">
+                                    <i data-lucide="plus-circle" class="w-3.5 h-3.5"></i> สร้างลิงก์รับแต้ม
+                                </button>
+                            </div>
+
+                            ${unclaimedLinks.length > 0 ? `
+                                <div class="pt-2 space-y-2">
+                                    <span class="text-[11px] font-semibold text-deepPurple block">⏳ ลิงก์ที่รอให้ลูกค้ากดรับ:</span>
+                                    ${unclaimedLinks.map(link => {
+                                        const fullClaimUrl = `${baseUrl}?claim=${link.token}`;
+                                        return `
+                                            <div class="bg-white p-2.5 rounded-xl border border-pastelPurple flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                                                <div class="text-xs">
+                                                    <span class="font-bold text-deepPink">+${link.points} แต้ม</span>
+                                                    <span class="text-mutedText">(${link.note})</span>
+                                                </div>
+                                                <div class="flex items-center gap-1.5">
+                                                    <button onclick="copyTextToClipboard('${fullClaimUrl}')" class="px-3 py-1.5 rounded-lg bg-pastelPink text-deepPink hover:bg-softPink hover:text-white text-[11px] font-bold flex items-center gap-1 transition-colors">
+                                                        <i data-lucide="copy" class="w-3 h-3"></i> คัดลอกลิงก์
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        `;
+                                    }).join('')}
+                                </div>
+                            ` : ''}
+                        </div>
+
+                        <div class="flex flex-wrap items-center justify-between gap-2 pt-1 text-xs">
+                            <span class="text-mutedText">ลิงก์เช็คบัตรส่วนตัวของลูกค้า:</span>
+                            <div class="flex gap-2">
+                                <button onclick="copyTextToClipboard('${personalCardUrl}')" class="text-deepPurple font-semibold hover:underline flex items-center gap-1">
+                                    <i data-lucide="copy" class="w-3 h-3"></i> คัดลอกลิงก์บัตร
+                                </button>
+                                <span class="text-softBorder">|</span>
+                                <button onclick="openCustomerCard('${c.id}')" class="text-deepPink font-semibold hover:underline">
+                                    เปิดดูบัตร
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+            lucide.createIcons();
+        }
+
+        function generateClaimLinkForCustomer(cardId) {
+            const ptsInput = document.getElementById(`grant-pts-${cardId}`);
+            const noteInput = document.getElementById(`grant-note-${cardId}`);
+            
+            const pts = parseInt(ptsInput.value);
+            const note = noteInput.value.trim() || `รับแต้มพิเศษ ${pts} แต้ม`;
+
+            if (!pts || pts <= 0) {
+                showToast('กรุณาระบุจำนวนแต้มที่ต้องการให้ลูกค้าก่อนนะคะ', 'error');
+                return;
+            }
+
+            const token = 'TOK-' + Math.random().toString(36).substring(2, 8).toUpperCase();
+            claimLinksDB.unshift({
+                token: token,
+                cardId: cardId,
+                points: pts,
+                note: note,
+                claimed: false
+            });
+
+            const baseUrl = window.location.href.split('?')[0];
+            const fullUrl = `${baseUrl}?claim=${token}`;
+            copyTextToClipboard(fullUrl);
+
+            ptsInput.value = '';
+            noteInput.value = '';
+            renderAdminCardsList();
+            showToast(`สร้างลิงก์แจก +${pts} แต้ม และคัดลอกลิงก์เรียบร้อยแล้ว! ส่งให้ลูกค้าได้เลยค่ะ 📋`, 'success');
+        }
+
+        function renderAdminApprovalsList() {
+            const container = document.getElementById('admin-approvals-list');
+            if (!container) return;
+            if (redemptionsDB.length === 0) {
+                container.innerHTML = `<div class="bg-white rounded-3xl p-8 text-center text-sm text-mutedText">ยังไม่มีรายการขอแลกของรางวัลค่ะ</div>`;
+                return;
+            }
+
+            container.innerHTML = redemptionsDB.map(req => {
+                const isPending = req.status === 'pending';
+                return `
+                    <div class="bg-white rounded-3xl p-4 sm:p-5 shadow-soft border ${isPending ? 'border-softPurple' : 'border-softBorder'} flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
+                        <div class="space-y-1">
+                            <div class="flex items-center gap-2 flex-wrap">
+                                <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full ${
+                                    isPending ? 'bg-pastelPurple text-deepPurple' : 'bg-emerald-100 text-emerald-700'
+                                }">
+                                    ${isPending ? '⏳ รอแอดมินอนุมัติ (ยังไม่หักแต้ม)' : '✅ อนุมัติและหักแต้มแล้ว'}
+                                </span>
+                                <span class="text-xs text-mutedText">${req.date}</span>
+                            </div>
+                            <h4 class="font-bold text-darkText text-base">
+                                ${req.customerName} <span class="text-xs font-normal text-mutedText">(${req.cardId})</span>
+                            </h4>
+                            <p class="text-sm text-deepPink font-semibold">
+                                ขอแลก: ${req.rewardTitle} (ใช้ ${req.pointsCost} แต้ม)
+                            </p>
+                        </div>
+
+                        ${isPending ? `
+                            <button onclick="approveRedemption('${req.id}')" class="px-5 py-2.5 rounded-2xl bg-emerald-400 hover:bg-emerald-500 text-white font-bold text-xs shadow-sm transition-colors flex items-center justify-center gap-1.5 shrink-0">
+                                <i data-lucide="check-circle" class="w-4 h-4"></i>
+                                <span>อนุมัติและหัก ${req.pointsCost} แต้ม</span>
+                            </button>
+                        ` : `
+                            <span class="text-xs font-semibold text-mutedText">ดำเนินการเรียบร้อย</span>
+                        `}
+                    </div>
+                `;
+            }).join('');
+            lucide.createIcons();
+        }
+
+        function approveRedemption(reqId) {
+            const req = redemptionsDB.find(r => r.id === reqId);
+            if (!req || req.status !== 'pending') return;
+
+            const card = cardsDB.find(c => c.id === req.cardId);
+            if (!card) return;
+
+            if (card.points < req.pointsCost) {
+                showToast('ไม่สามารถอนุมัติได้ เนื่องจากแต้มของลูกค้าไม่เพียงพอค่ะ', 'error');
+                return;
+            }
+
+            card.points -= req.pointsCost;
+            req.status = 'approved';
+
+            const histItem = card.history.find(h => h.reqId === req.id);
+            if (histItem) {
+                histItem.text = `แลกรางวัล: ${req.rewardTitle} (อนุมัติแล้ว)`;
+                histItem.amount = `-${req.pointsCost}`;
+                histItem.type = 'redeem';
+            }
+
+            updateAdminBadge();
+            renderAdminApprovalsList();
+            renderAdminCardsList();
+            showToast(`อนุมัติรายการและหัก ${req.pointsCost} แต้มจากบัตร ${card.name} เรียบร้อยแล้วค่ะ!`, 'success');
+        }
+
+        function updateAdminBadge() {
+            const pendingCount = redemptionsDB.filter(r => r.status === 'pending').length;
+            const badge = document.getElementById('pending-approval-badge');
+            if (badge) badge.innerText = pendingCount;
+        }
+
+        // 8. ยูทิลิตี้: คัดลอกลิงก์, แจ้งเตือน Toast, และ Modal
+        function copyTextToClipboard(text) {
+            const tempInput = document.createElement('textarea');
+            tempInput.value = text;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            document.execCommand('copy');
+            document.body.removeChild(tempInput);
+            showToast('คัดลอกลิงก์ลงคลิปบอร์ดแล้ว! นำไปวางส่งให้ลูกค้าในแชทได้เลยค่ะ 📋', 'info');
+        }
+
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            
+            let bgClass = 'bg-deepPurple text-white';
+            let iconName = 'sparkles';
+            if (type === 'success') { bgClass = 'bg-emerald-500 text-white'; iconName = 'check-circle'; }
+            if (type === 'error') { bgClass = 'bg-rose-400 text-white'; iconName = 'alert-circle'; }
+
+            toast.className = `${bgClass} px-4 py-3 rounded-2xl shadow-lg flex items-center gap-2.5 text-xs sm:text-sm font-medium pointer-events-auto transition-all transform translate-y-0`;
+            toast.innerHTML = `
+                <i data-lucide="${iconName}" class="w-4 h-4 shrink-0"></i>
+                <span>${message}</span>
+            `;
+            container.appendChild(toast);
+            lucide.createIcons();
+
+            setTimeout(() => {
+                toast.classList.add('opacity-0', '-translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 3500);
+        }
+
+        function openModal({ icon = 'gift', title, desc, showInput = false, inputPlaceholder = '', confirmText = 'ตกลง', onConfirm }) {
+            const modal = document.getElementById('custom-modal');
+            const content = document.getElementById('modal-content');
+            const iconBox = document.getElementById('modal-icon');
+            const titleEl = document.getElementById('modal-title');
+            const descEl = document.getElementById('modal-desc');
+            const actionsEl = document.getElementById('modal-actions');
+
+            iconBox.innerHTML = `<i data-lucide="${icon}" class="w-7 h-7"></i>`;
+            titleEl.innerText = title;
+            descEl.innerHTML = desc + (showInput ? `<input type="password" id="modal-input-field" placeholder="${inputPlaceholder}" class="mt-3 w-full px-4 py-2.5 rounded-xl bg-softBg border border-softBorder text-center text-base text-darkText focus:border-deepPurple focus:outline-none">` : '');
+            
+            actionsEl.innerHTML = `
+                <button onclick="closeModal()" class="flex-1 py-2.5 rounded-xl bg-softBg hover:bg-softBorder text-mutedText font-semibold text-sm transition-colors">
+                    ยกเลิก
+                </button>
+                <button id="modal-confirm-btn" class="flex-1 py-2.5 rounded-xl bg-gradient-to-r from-softPink to-softPurple text-white font-bold text-sm shadow-sm transition-colors">
+                    ${confirmText}
+                </button>
+            `;
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            setTimeout(() => content.classList.remove('scale-95'), 10);
+            lucide.createIcons();
+
+            document.getElementById('modal-confirm-btn').onclick = () => {
+                const inputVal = showInput ? document.getElementById('modal-input-field').value : null;
+                closeModal();
+                if (onConfirm) onConfirm(inputVal);
+            };
+        }
+
+        function closeModal() {
+            const modal = document.getElementById('custom-modal');
+            const content = document.getElementById('modal-content');
+            content.classList.add('scale-95');
+            setTimeout(() => {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            }, 150);
+        }
+    </script>
+<script>
+/* ===== ส่วนอัปเดต: วางต่อท้าย ก่อน </body> ===== */
+(function () {
+  const KEY = 'jeeranan_data_v3';
+  const TYPES = { 'message-circle':'แชท / LINE', 'phone':'โทรศัพท์', 'users':'Facebook', 'camera':'Instagram', 'mail':'อีเมล', 'globe':'เว็บไซต์ / อื่นๆ' };
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const newKey = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
+  const cardUrl = c => window.location.href.split(/[?#]/)[0] + '?card=' + c.key;
+
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify({ cardsDB, reviewsDB, redemptionsDB })); }
+    catch (e) { console.warn(e); }
+  }
+  function load() {
+    try {
+      const d = JSON.parse(localStorage.getItem(KEY));
+      if (d) { cardsDB = d.cardsDB; reviewsDB = d.reviewsDB; redemptionsDB = d.redemptionsDB; }
+    } catch (e) { console.warn(e); }
+    cardsDB.forEach(c => { if (!c.key) c.key = newKey(); });
+    claimLinksDB.length = 0;
+    save();
+  }
+
+  /* ข้อ 1: ย้ายปุ่มเขียนรีวิว */
+  function moveReviewButton() {
+    const btn = document.querySelector('#view-reviews button[onclick="toggleWriteReviewForm()"]');
+    const badgeBox = $('review-avg-score').parentElement.parentElement.parentElement.lastElementChild;
+    btn.classList.add('shrink-0');
+    badgeBox.replaceWith(btn);
+  }
+
+  /* ข้อ 2: หน้าแรกแสดงรีวิวแทนของรางวัล */
+  function buildHomeReviews() {
+    const box = $('home-rewards-preview').parentElement;
+    box.innerHTML = '<h3 class="font-bold text-sm sm:text-base text-darkText mb-3">💬 รีวิวจากลูกค้า</h3><div id="home-reviews" class="space-y-3 max-h-96 overflow-y-auto"></div>';
+  }
+  const oldReviews = window.renderReviewsList;
+  window.renderReviewsList = function () {
+    const raw = reviewsDB;
+    reviewsDB = raw.map(r => ({ ...r, name: esc(r.name), comment: esc(r.comment) }));
+    oldReviews();
+    reviewsDB = raw;
+    const home = $('home-reviews');
+    if (home) home.innerHTML = raw.map(r => `
+      <div class="bg-softBg rounded-2xl p-4 border border-softBorder">
+        <div class="flex justify-between gap-2"><b class="text-sm">${esc(r.name)}</b><span class="text-amber-400 text-sm shrink-0">${'★'.repeat(r.rating)}</span></div>
+        <p class="text-xs text-mutedText mt-1">${esc(r.comment)}</p>
+      </div>`).join('');
+    save();
+  };
+
+  /* ข้อ 3: เพิ่ม/ลดแต้ม และลิงก์บัตรเฉพาะคน */
+  window.renderAdminCardsList = function () {
+    $('admin-cards-list').innerHTML = cardsDB.map(c => `
+      <div class="bg-white rounded-3xl p-4 sm:p-5 shadow-soft border border-softBorder space-y-3">
+        <div class="flex justify-between gap-2">
+          <div><span class="font-mono text-xs font-bold bg-pastelPurple text-deepPurple px-2 py-0.5 rounded-lg">${c.id}</span> <b>${esc(c.name)}</b>
+            <p class="text-xs text-mutedText">เบอร์/ไอดี: ${esc(c.phone)}</p></div>
+          <b class="text-lg text-deepPink shrink-0">${c.points} แต้ม</b>
+        </div>
+        <div class="bg-softBg rounded-2xl p-3 grid grid-cols-1 sm:grid-cols-4 gap-2">
+          <select id="mode-${c.id}" class="px-3 py-2.5 rounded-xl border border-softBorder bg-white text-base sm:text-xs">
+            <option value="1">➕ เพิ่มแต้ม</option><option value="-1">➖ ลดแต้ม</option></select>
+          <input type="number" min="1" id="pts-${c.id}" placeholder="จำนวนแต้ม" class="px-3 py-2.5 rounded-xl border border-softBorder text-base sm:text-xs">
+          <input type="text" id="note-${c.id}" placeholder="หมายเหตุ" class="px-3 py-2.5 rounded-xl border border-softBorder text-base sm:text-xs">
+          <button onclick="savePoints('${c.id}')" class="py-2.5 rounded-xl bg-gradient-to-r from-softPink to-softPurple text-white font-bold text-xs">บันทึกแต้ม</button>
+        </div>
+        <div class="flex flex-wrap justify-between gap-2 text-xs">
+          <span class="text-mutedText">ลิงก์บัตรส่วนตัวของลูกค้า:</span>
+          <div class="flex gap-3">
+            <button onclick="copyTextToClipboard('${cardUrl(c)}')" class="text-deepPurple font-semibold">คัดลอกลิงก์บัตร</button>
+            <button onclick="openCustomerCard('${c.id}')" class="text-deepPink font-semibold">เปิดดูบัตร</button>
+          </div>
+        </div>
+      </div>`).join('');
+  };
+  window.savePoints = function (id) {
+    const card = cardsDB.find(c => c.id === id);
+    const n = Number($('pts-' + id).value);
+    const sign = Number($('mode-' + id).value);
+    if (!Number.isInteger(n) || n <= 0) return showToast('กรุณาใส่จำนวนแต้มเป็นเลขเต็มมากกว่า 0', 'error');
+    if (card.points + sign * n < 0) return showToast('แต้มไม่พอให้ลดค่ะ', 'error');
+    card.points += sign * n;
+    const text = $('note-' + id).value.trim() || (sign > 0 ? 'แอดมินเพิ่มแต้ม' : 'แอดมินลดแต้ม');
+    card.history.unshift({ date: new Date().toLocaleDateString('th-TH'), text: esc(text), amount: (sign > 0 ? '+' : '-') + n, type: sign > 0 ? 'earn' : 'redeem' });
+    save(); renderAdminCardsList();
+    showToast('บันทึกแต้มเรียบร้อยค่ะ', 'success');
+  };
+
+  /* ข้อ 4: ช่องทางติดต่อ + ไอคอน */
+  const input = 'w-full px-3 py-2.5 rounded-xl bg-softBg border border-softBorder text-base sm:text-sm';
+  function contactRow() {
+    const row = document.createElement('div');
+    row.className = 'contact-row space-y-1';
+    row.innerHTML = `<select class="${input}">${Object.entries(TYPES).map(([v,t]) => `<option value="${v}">${t}</option>`).join('')}</select>
+      <input type="text" class="${input}" placeholder="วางลิงก์ เช่น https://line.me/... หรือเบอร์โทร">`;
+    $('contact-rows').appendChild(row);
+  }
+  function buildContactFields() {
+    const form = $('new-card-name').closest('form');
+    const wrap = document.createElement('div');
+    wrap.className = 'space-y-2';
+    wrap.innerHTML = '<label class="block text-xs font-bold">ช่องทางการติดต่อ (เลือกไอคอน)</label><div id="contact-rows" class="space-y-3"></div><button type="button" id="add-contact" class="text-xs font-bold text-deepPurple">+ เพิ่มช่องทาง</button>';
+    form.insertBefore(wrap, form.querySelector('button[type="submit"]'));
+    $('add-contact').onclick = contactRow;
+    contactRow();
+    const list = document.createElement('div');
+    list.id = 'card-contacts';
+    list.className = 'flex flex-wrap justify-center gap-3';
+    $('claim-banner').parentElement.insertBefore(list, $('claim-banner').nextElementSibling.nextElementSibling);
+  }
+  function toLink(type, v) {
+    if (/^(https?:|tel:|mailto:)/i.test(v)) return v;
+    if (type === 'phone') return 'tel:' + v.replace(/[^\d+]/g, '');
+    if (type === 'mail') return 'mailto:' + v;
+    return 'https://' + v;
+  }
+  window.handleAdminCreateCard = function (e) {
+    e.preventDefault();
+    const name = $('new-card-name').value.trim();
+    const phone = $('new-card-phone').value.trim();
+    const points = Math.max(0, parseInt($('new-card-points').value) || 0);
+    const contacts = [...document.querySelectorAll('.contact-row')].map(r => {
+      const type = r.querySelector('select').value, v = r.querySelector('input').value.trim();
+      return v ? { type, url: toLink(type, v) } : null;
+    }).filter(Boolean);
+    const num = Math.max(0, ...cardsDB.map(c => Number(c.id.split('-')[1]))) + 1;
+    const card = { id: 'JEE-' + String(num).padStart(3, '0'), key: newKey(), name, phone, points, contacts,
+      history: points ? [{ date: new Date().toLocaleDateString('th-TH'), text: 'แต้มเริ่มต้น', amount: '+' + points, type: 'earn' }] : [] };
+    cardsDB.unshift(card);
+    save(); e.target.reset();
+    $('contact-rows').innerHTML = ''; contactRow();
+    renderSampleCards(); renderAdminCardsList(); switchAdminTab('cards');
+    showToast('ออกบัตร ' + card.id + ' สำเร็จแล้วค่ะ', 'success');
+  };
+
+  const oldOpen = window.openCustomerCard;
+  window.openCustomerCard = function (value) {
+    const card = cardsDB.find(c => c.key === value || c.id.toUpperCase() === value.toUpperCase());
+    oldOpen(card ? card.id : value);
+    $('card-contacts').innerHTML = ((card && card.contacts) || []).map(x => `
+      <a href="${esc(x.url)}" target="_blank" rel="noopener" aria-label="${TYPES[x.type]}" title="${TYPES[x.type]}"
+         class="w-12 h-12 rounded-full bg-white shadow-soft border border-softBorder flex items-center justify-center text-deepPurple">
+        <i data-lucide="${x.type}" class="w-5 h-5"></i></a>`).join('');
+    lucide.createIcons();
+  };
+
+  const oldBadge = window.updateAdminBadge;
+  window.updateAdminBadge = function () { oldBadge(); save(); };
+
+  const oldOnload = window.onload;
+  window.onload = function () {
+    load(); moveReviewButton(); buildHomeReviews(); buildContactFields();
+    $('admin-tab-cards').textContent = '📇 บัตรลูกค้า & จัดการแต้ม';
+    oldOnload();
+  };
+})();
+</script>
+</body>
+</html>
