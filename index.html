@@ -1467,7 +1467,16 @@
             run('password', async () => {
               if (pass.length < 8) throw new Error('รหัสผ่านใหม่ต้องมีอย่างน้อย 8 ตัวอักษรค่ะ');
               if (pass !== pass2) throw new Error('รหัสผ่านใหม่สองช่องไม่ตรงกันค่ะ');
-              const { data } = await client().auth.getUser();
+              const { data, error } = await client().auth.getUser();
+              if (!data || !data.user) {
+                if (error && /fetch|network|abort/i.test(error.message)) throw error;
+                await client().auth.signOut({ scope: 'local' });
+                isAdminLoggedIn = false;
+                clearAdmin();
+                navigateTo('home');
+                toggleAdminMode();
+                throw new Error('การเข้าสู่ระบบหมดอายุ กรุณาเข้าสู่ระบบใหม่ แล้วเปลี่ยนรหัสผ่านอีกครั้งค่ะ');
+              }
               const check = await client().auth.signInWithPassword({ email: data.user.email, password: old });
               if (check.error) throw new Error('รหัสผ่านเดิมไม่ถูกต้องค่ะ');
               await q(client().auth.updateUser({ password: pass }));
