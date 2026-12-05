@@ -10,6 +10,8 @@
     <link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@300;400;500;600;700&family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <!-- Lucide Icons -->
     <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Supabase -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     
     <script>
         tailwind.config = {
@@ -68,7 +70,10 @@
     <!-- ==================== ส่วนแจ้งเตือน (Toast & Modal) ==================== -->
     <div id="toast-container" class="fixed top-4 left-1/2 transform -translate-x-1/2 z-50 flex flex-col gap-2 w-11/12 max-w-md pointer-events-none"></div>
     <div id="custom-modal" class="fixed inset-0 bg-black/40 backdrop-blur-sm z-50 hidden items-center justify-center p-4 transition-opacity">
-        <div class="bg-white rounded-3xl p-6 max-w-sm w-full shadow-2xl border-2 border-pastelPink text-center transform transition-all scale-95" id="modal-content">
+        <div class="bg-white rounded-3xl p-6 max-w-sm w-full shadow-2xl border-2 border-pastelPink text-center transform transition-all scale-95 relative" id="modal-content">
+            <button type="button" onclick="closeModal()" aria-label="ปิดหน้าต่าง" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-softBg hover:bg-pastelPink/60 text-mutedText hover:text-deepPink flex items-center justify-center transition-colors">
+                <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
             <div id="modal-icon" class="w-14 h-14 rounded-full bg-pastelPink text-deepPink flex items-center justify-center mx-auto mb-3">
                 <i data-lucide="gift" class="w-7 h-7"></i>
             </div>
@@ -77,6 +82,66 @@
             <div id="modal-actions" class="flex gap-2.5 justify-center"></div>
         </div>
     </div>
+
+    <!-- ==================== หน้าต่างเข้าสู่ระบบแอดมิน ==================== -->
+    <div id="admin-login-modal" class="fixed inset-0 bg-black/40 backdrop-blur-sm z-50 hidden items-center justify-center p-4 transition-opacity">
+        <div id="admin-login-card" class="bg-white rounded-3xl p-6 max-w-sm w-full shadow-2xl border-2 border-pastelPink text-center transform transition-all scale-95 relative">
+            <!-- ปุ่มกากบาทมุมบนขวา -->
+            <button type="button" onclick="closeAdminLoginModal()" aria-label="ปิดหน้าต่าง"
+                class="absolute top-4 right-4 w-8 h-8 rounded-full bg-softBg hover:bg-pastelPink/60 text-mutedText hover:text-deepPink flex items-center justify-center transition-colors">
+                <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+
+            <!-- ไอคอนแม่กุญแจวงกลมสีชมพูเรียบๆ เหมือนรูปแรก -->
+            <div class="w-14 h-14 rounded-full bg-pastelPink text-deepPink flex items-center justify-center mx-auto mb-3">
+                <i data-lucide="lock" class="w-7 h-7"></i>
+            </div>
+
+            <h3 class="text-lg font-bold text-darkText mb-1">เข้าสู่ระบบแอดมิน</h3>
+            <p class="text-xs sm:text-sm text-mutedText mb-4 leading-relaxed">กรุณากรอก Gmail และรหัสผ่านเพื่อเข้าจัดการร้าน</p>
+
+            <!-- ฟอร์มกรอกข้อมูล -->
+            <form id="admin-login-form" onsubmit="handleAdminLoginSubmit(event)" class="space-y-4">
+                <!-- ช่อง Gmail -->
+                <div class="text-left">
+                    <label for="admin-email" class="block text-xs font-bold text-darkText mb-1.5 ml-1">อีเมลแอดมิน (Gmail)</label>
+                    <div class="relative flex items-center">
+                        <span class="absolute left-3.5 text-deepPurple/70 pointer-events-none">
+                            <i data-lucide="mail" class="w-4 h-4"></i>
+                        </span>
+                        <input id="admin-email" type="email" required placeholder="example@gmail.com" autocapitalize="none" autocomplete="email"
+                            class="w-full pl-10 pr-4 py-3 rounded-2xl bg-softBg border border-softBorder focus:border-deepPurple focus:bg-white focus:ring-4 focus:ring-pastelPurple/60 focus:outline-none text-sm text-darkText placeholder:text-mutedText/50 transition-all">
+                    </div>
+                </div>
+
+                <!-- ช่องรหัสผ่าน + ปุ่มเปิด/ปิดตาดูรหัส -->
+                <div class="text-left">
+                    <label for="admin-pass" class="block text-xs font-bold text-darkText mb-1.5 ml-1">รหัสผ่าน</label>
+                    <div class="relative flex items-center">
+                        <span class="absolute left-3.5 text-deepPink/70 pointer-events-none">
+                            <i data-lucide="key-round" class="w-4 h-4"></i>
+                        </span>
+                        <input id="admin-pass" type="password" required placeholder="••••••••" autocomplete="current-password"
+                            class="w-full pl-10 pr-11 py-3 rounded-2xl bg-softBg border border-softBorder focus:border-deepPink focus:bg-white focus:ring-4 focus:ring-pastelPink/60 focus:outline-none text-sm text-darkText placeholder:text-mutedText/50 transition-all">
+                        <button type="button" onclick="toggleAdminPassVisibility()" aria-label="แสดงหรือซ่อนรหัสผ่าน"
+                            class="absolute right-3 p-1.5 rounded-xl text-mutedText hover:text-deepPurple transition-colors">
+                            <i id="admin-pass-eye" data-lucide="eye" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- ปุ่มเข้าสู่ระบบ -->
+                <div class="pt-2">
+                    <button type="submit"
+                        class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-softPink via-[#DF9CE8] to-softPurple hover:brightness-105 text-white font-bold text-sm shadow-lg shadow-purple-200/80 active:scale-[0.98] transition-all flex items-center justify-center gap-2">
+                        <i data-lucide="log-in" class="w-4 h-4"></i>
+                        <span>เข้าสู่ระบบแอดมิน</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
     <!-- ==================== แถบเมนูด้านบน (Navbar พร้อมปุ่มแอดมินมุมบนขวา) ==================== -->
     <header class="bg-white/90 backdrop-blur-md sticky top-0 z-30 border-b border-softBorder">
         <div class="max-w-3xl mx-auto px-3 sm:px-4 py-2.5 sm:py-3 flex items-center justify-between gap-2">
@@ -558,52 +623,10 @@
         const REWARDS_CATALOG = [
             { id: 'REW-1', title: 'ส่วนลด 20 บาท', points: 300, icon: 'tag', desc: 'สะสมแต้มครบ 300 แต้ม แลกรับส่วนลด 20 บาท' }
         ];
-        let cardsDB = [
-            {
-                id: 'JEE-001',
-                name: 'คุณน้ำหวาน',
-                phone: '0812345678',
-                points: 350,
-                history: [
-                    { date: '01/12/2026', text: 'รับแต้มจากลิงก์ (ค่าจ้าง 350 บาท)', amount: '+350', type: 'earn' }
-                ]
-            },
-            {
-                id: 'JEE-002',
-                name: 'คุณมายด์',
-                phone: '0898765432',
-                points: 120,
-                history: [
-                    { date: '03/12/2026', text: 'รับแต้มจากลิงก์ (ค่าจ้าง 120 บาท)', amount: '+120', type: 'earn' }
-                ]
-            }
-        ];
-        let reviewsDB = [
-            {
-                name: 'คุณน้ำหวาน',
-                badge: 'รีวิวแล้ว • สมาชิกสะสมแต้ม',
-                rating: 5,
-                comment: 'ร้านน่ารักมากเลยค่ะ งานเสร็จไว เรียบร้อย แอดมินส่งลิงก์สะสมแต้มมาให้กดรับง่ายมาก แป๊บเดียวสะสมครบแลกส่วนลดแล้วค่า 💜💗'
-            }
-        ];
-        let claimLinksDB = [
-            { token: 'GIFT50-DEMO', cardId: 'JEE-002', points: 50, note: 'งานทำการบ้าน 50 บาท', claimed: false }
-        ];
-        let redemptionsDB = [
-            {
-                id: 'REQ-101',
-                cardId: 'JEE-001',
-                customerName: 'คุณน้ำหวาน',
-                rewardId: 'REW-1',
-                rewardTitle: 'ส่วนลด 20 บาท',
-                pointsCost: 300,
-                status: 'pending',
-                date: '04/12/2026 09:30'
-            }
-        ];
-        const STORAGE_LOGO_KEY = 'jeeranan_custom_logo_v2';
-        const STORAGE_BANNER_KEY = 'jeeranan_custom_banner_v2';
-        const STORAGE_STORE_INFO_KEY = 'jeeranan_store_info_v2';
+        let cardsDB = [];
+        let reviewsDB = [];
+        let claimLinksDB = [];
+        let redemptionsDB = [];
         let storeInfo = { ...DEFAULT_STORE_INFO };
         let currentView = 'home';
         let activeCardId = null;
@@ -612,36 +635,8 @@
         let selectedCustomerStar = 5;
 
         // 2. เริ่มต้นทำงานเมื่อโหลดหน้าเว็บ
-        window.onload = function() {
-            lucide.createIcons();
-            loadStoreInfo();
-            loadCustomBranding();
-            renderHomeRewards();
-            renderSampleCards();
-            renderReviewsList();
-            updateAdminBadge();
-            const urlParams = new URLSearchParams(window.location.search);
-            const cardParam = urlParams.get('card');
-            const claimParam = urlParams.get('claim');
-            if (claimParam) {
-                openClaimLink(claimParam);
-            } else if (cardParam) {
-                openCustomerCard(cardParam);
-            } else {
-                navigateTo('home');
-            }
-        };
 
         // 3. จัดการข้อมูลร้านและรูปภาพ
-        function loadStoreInfo() {
-            try {
-                const saved = localStorage.getItem(STORAGE_STORE_INFO_KEY);
-                if (saved) {
-                    storeInfo = { ...DEFAULT_STORE_INFO, ...JSON.parse(saved) };
-                }
-            } catch (e) { console.warn('Load store info error:', e); }
-            applyStoreInfoToUI();
-        }
         function applyStoreInfoToUI() {
             document.title = `${storeInfo.name} - บัตรสะสมแต้ม`;
             const navName = document.getElementById('navbar-store-name');
@@ -662,38 +657,6 @@
             if (editName) editName.value = storeInfo.name;
             if (editDesc) editDesc.value = storeInfo.desc;
             if (editRate) editRate.value = storeInfo.rate;
-        }
-        function saveStoreInfo(e) {
-            e.preventDefault();
-            const newName = document.getElementById('edit-store-name').value.trim();
-            const newDesc = document.getElementById('edit-store-desc').value.trim();
-            const newRate = document.getElementById('edit-store-rate').value.trim();
-            if (!newName) return;
-            storeInfo = {
-                name: newName,
-                desc: newDesc || DEFAULT_STORE_INFO.desc,
-                rate: newRate || DEFAULT_STORE_INFO.rate
-            };
-            try {
-                localStorage.setItem(STORAGE_STORE_INFO_KEY, JSON.stringify(storeInfo));
-            } catch (err) { console.warn('Save store info failed:', err); }
-            applyStoreInfoToUI();
-            showToast('บันทึกชื่อร้านและรายละเอียดเรียบร้อยแล้วค่ะ 💜', 'success');
-        }
-        function resetStoreInfo() {
-            storeInfo = { ...DEFAULT_STORE_INFO };
-            try { localStorage.removeItem(STORAGE_STORE_INFO_KEY); } catch (e) {}
-            applyStoreInfoToUI();
-            showToast('คืนค่าชื่อร้านและรายละเอียดเริ่มต้นเรียบร้อยค่ะ', 'info');
-        }
-        function loadCustomBranding() {
-            try {
-                const savedLogo = localStorage.getItem(STORAGE_LOGO_KEY);
-                const savedBanner = localStorage.getItem(STORAGE_BANNER_KEY);
-                applyBrandingImages(savedLogo, savedBanner);
-            } catch (e) {
-                console.warn('Storage access error:', e);
-            }
         }
         function applyBrandingImages(logoDataUrl, bannerDataUrl) {
             const navLogo = document.getElementById('navbar-logo-img');
@@ -735,57 +698,6 @@
                 [homeBannerFb, adminBannerPh].forEach(el => {
                     if (el) el.classList.remove('hidden');
                 });
-            }
-        }
-        function handleImageUpload(event, type) {
-            const file = event.target.files[0];
-            if (!file) return;
-            const reader = new FileReader();
-            reader.onload = function(e) {
-                const img = new Image();
-                img.onload = function() {
-                    const canvas = document.createElement('canvas');
-                    const ctx = canvas.getContext('2d');
-                    if (type === 'logo') {
-                        const maxSize = 400;
-                        let w = img.width, h = img.height;
-                        if (w > maxSize || h > maxSize) {
-                            if (w > h) { h = Math.round((h * maxSize) / w); w = maxSize; }
-                            else { w = Math.round((w * maxSize) / h); h = maxSize; }
-                        }
-                        canvas.width = w;
-                        canvas.height = h;
-                        ctx.drawImage(img, 0, 0, w, h);
-                        const compressed = canvas.toDataURL('image/jpeg', 0.85);
-                        try { localStorage.setItem(STORAGE_LOGO_KEY, compressed); } catch (err) {}
-                        applyBrandingImages(compressed, localStorage.getItem(STORAGE_BANNER_KEY));
-                        showToast('อัปเดตรูปโลโก้ร้านเรียบร้อยแล้วค่ะ 💜', 'success');
-                    } else if (type === 'banner') {
-                        const targetW = 1280;
-                        const targetH = Math.round((1280 * 800) / 1920);
-                        canvas.width = targetW;
-                        canvas.height = targetH;
-                        ctx.drawImage(img, 0, 0, targetW, targetH);
-                        const compressed = canvas.toDataURL('image/jpeg', 0.85);
-                        try { localStorage.setItem(STORAGE_BANNER_KEY, compressed); } catch (err) {}
-                        applyBrandingImages(localStorage.getItem(STORAGE_LOGO_KEY), compressed);
-                        showToast('อัปเดตรูปแบนเนอร์ 1920×800 เรียบร้อยแล้วค่ะ 💗', 'success');
-                    }
-                };
-                img.src = e.target.result;
-            };
-            reader.readAsDataURL(file);
-            event.target.value = '';
-        }
-        function resetCustomImage(type) {
-            if (type === 'logo') {
-                try { localStorage.removeItem(STORAGE_LOGO_KEY); } catch (e) {}
-                applyBrandingImages(null, localStorage.getItem(STORAGE_BANNER_KEY));
-                showToast('คืนค่าโลโก้เริ่มต้นเรียบร้อยค่ะ', 'info');
-            } else {
-                try { localStorage.removeItem(STORAGE_BANNER_KEY); } catch (e) {}
-                applyBrandingImages(localStorage.getItem(STORAGE_LOGO_KEY), null);
-                showToast('คืนค่าแบนเนอร์เริ่มต้นเรียบร้อยค่ะ', 'info');
             }
         }
 
@@ -831,61 +743,8 @@
             `).join('');
             lucide.createIcons();
         }
-        function renderSampleCards() {
-            const container = document.getElementById('sample-cards-list');
-            if (!container) return;
-            container.innerHTML = cardsDB.map(c => `
-                <button onclick="openCustomerCard('${c.id}')" class="text-xs bg-softBg hover:bg-pastelPurple/50 text-darkText px-3 py-2 rounded-xl border border-softBorder transition-colors flex items-center gap-1.5">
-                    <span>${c.id} (${c.name})</span>
-                </button>
-            `).join('');
-        }
-        function handleSearchCard(e) {
-            e.preventDefault();
-            const query = document.getElementById('search-input').value.trim().toLowerCase();
-            if (!query) return;
-            const found = cardsDB.find(c => 
-                c.id.toLowerCase() === query || 
-                c.phone.includes(query) || 
-                c.name.toLowerCase().includes(query)
-            );
-            if (found) {
-                activeClaimToken = null;
-                openCustomerCard(found.id);
-            } else {
-                showToast('ไม่พบข้อมูลบัตร กรุณาตรวจสอบรหัสบัตรหรือเบอร์โทรอีกครั้งนะคะ', 'error');
-            }
-        }
-        function openCustomerCard(cardId) {
-            const card = cardsDB.find(c => c.id.toUpperCase() === cardId.toUpperCase());
-            if (!card) {
-                showToast('ไม่พบรหัสบัตรนี้ในระบบค่ะ', 'error');
-                navigateTo('search');
-                return;
-            }
-            activeCardId = card.id;
-            document.getElementById('card-customer-name').innerText = card.name;
-            document.getElementById('card-customer-phone').innerText = card.phone;
-            document.getElementById('card-id-display').innerText = card.id;
-            document.getElementById('card-points-display').innerText = card.points;
-            document.getElementById('card-tier').innerText = card.points >= 500 ? 'VIP Scholar 👑' : (card.points >= 200 ? 'Smart Member 💜' : 'Cute Member 🌸');
-            const claimBanner = document.getElementById('claim-banner');
-            if (activeClaimToken) {
-                const claimObj = claimLinksDB.find(l => l.token === activeClaimToken);
-                if (claimObj && !claimObj.claimed && claimObj.cardId === card.id) {
-                    claimBanner.classList.remove('hidden');
-                    document.getElementById('claim-title').innerText = `คุณได้รับ +${claimObj.points} แต้ม จากทางร้าน!`;
-                    document.getElementById('claim-note').innerText = `รายการ: ${claimObj.note} • กดปุ่มด้านล่างเพื่อรับแต้มเข้าบัตรได้เลย`;
-                } else {
-                    claimBanner.classList.add('hidden');
-                }
-            } else {
-                claimBanner.classList.add('hidden');
-            }
-            renderCustomerRewards(card);
-            renderCustomerHistory(card);
-            switchCardTab('rewards');
-            navigateTo('card');
+        function claimPendingPoints() {
+            showToast('ลิงก์รับแต้มไม่ถูกต้องหรือหมดอายุแล้วค่ะ', 'error');
         }
         function openClaimLink(token) {
             const claimObj = claimLinksDB.find(l => l.token === token);
@@ -902,25 +761,6 @@
             }
             activeClaimToken = token;
             openCustomerCard(claimObj.cardId);
-        }
-        function claimPendingPoints() {
-            if (!activeClaimToken) return;
-            const claimObj = claimLinksDB.find(l => l.token === activeClaimToken);
-            if (!claimObj || claimObj.claimed) return;
-            const card = cardsDB.find(c => c.id === claimObj.cardId);
-            if (!card) return;
-            card.points += claimObj.points;
-            claimObj.claimed = true;
-            const today = new Date().toLocaleDateString('th-TH');
-            card.history.unshift({
-                date: today,
-                text: `รับแต้มจากลิงก์ (${claimObj.note})`,
-                amount: `+${claimObj.points}`,
-                type: 'earn'
-            });
-            activeClaimToken = null;
-            showToast(`เย้! รับเพิ่ม +${claimObj.points} แต้มเข้าบัตรสำเร็จแล้ว 🎉`, 'success');
-            openCustomerCard(card.id);
         }
         function switchCardTab(tab) {
             const btnRewards = document.getElementById('tab-btn-rewards');
@@ -975,44 +815,6 @@
             }).join('');
             lucide.createIcons();
         }
-        function confirmRedeemReward(rewardId) {
-            const card = cardsDB.find(c => c.id === activeCardId);
-            const reward = REWARDS_CATALOG.find(r => r.id === rewardId);
-            if (!card || !reward) return;
-            openModal({
-                icon: 'gift',
-                title: `ยืนยันแลก "${reward.title}"?`,
-                desc: `ระบบจะบันทึกการแลกสำเร็จทันที และจะทำการหัก ${reward.points} แต้มเมื่อแอดมินกดอนุมัติรายการค่ะ`,
-                confirmText: 'ยืนยันแลกเลย!',
-                onConfirm: () => {
-                    const now = new Date();
-                    const dateStr = `${now.toLocaleDateString('th-TH')} ${now.toTimeString().slice(0,5)}`;
-                    
-                    const newReq = {
-                        id: 'REQ-' + Math.floor(100 + Math.random() * 900),
-                        cardId: card.id,
-                        customerName: card.name,
-                        rewardId: reward.id,
-                        rewardTitle: reward.title,
-                        pointsCost: reward.points,
-                        status: 'pending',
-                        date: dateStr
-                    };
-                    redemptionsDB.unshift(newReq);
-                    card.history.unshift({
-                        date: dateStr,
-                        text: `แลกรางวัล: ${reward.title} (รออนุมัติหักแต้ม)`,
-                        amount: `รอหัก ${reward.points}`,
-                        type: 'pending',
-                        reqId: newReq.id
-                    });
-                    updateAdminBadge();
-                    openCustomerCard(card.id);
-                    switchCardTab('history');
-                    showToast('แลกของรางวัลสำเร็จ! กรุณารอแอดมินอนุมัติและหักแต้มนะคะ 💜', 'success');
-                }
-            });
-        }
         function renderCustomerHistory(card) {
             const container = document.getElementById('customer-history-list');
             if (!container) return;
@@ -1063,25 +865,6 @@
                 }
             });
         }
-        function handleCustomerSubmitReview(e) {
-            e.preventDefault();
-            const nameInput = document.getElementById('customer-review-name');
-            const commentInput = document.getElementById('customer-review-comment');
-            const name = nameInput.value.trim();
-            const comment = commentInput.value.trim();
-            if (!name || !comment) return;
-            reviewsDB.unshift({
-                name: name.startsWith('คุณ') || name.startsWith('น้อง') ? name : `คุณ${name}`,
-                badge: 'รีวิวจากลูกค้าจริง ✨',
-                rating: selectedCustomerStar,
-                comment: comment
-            });
-            nameInput.value = '';
-            commentInput.value = '';
-            toggleWriteReviewForm();
-            renderReviewsList();
-            showToast('ขอบคุณสำหรับรีวิวที่น่ารักนะคะ 💕', 'success');
-        }
         function renderReviewsList() {
             const container = document.getElementById('reviews-list-container');
             const totalCount = reviewsDB.length;
@@ -1108,21 +891,24 @@
                     starsHtml += `<i data-lucide="star" class="w-4 h-4 ${i <= rev.rating ? 'fill-current text-amber-400' : 'text-gray-200'}"></i>`;
                 }
                 return `
-                    <div class="bg-white p-4 sm:p-5 rounded-3xl shadow-soft border border-softBorder space-y-2.5 sm:space-y-3">
-                        <div class="flex items-center justify-between gap-2">
-                            <div class="flex items-center gap-2.5 min-w-0">
-                                <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-gradient-to-tr from-pastelPink to-pastelPurple flex items-center justify-center font-bold text-deepPurple shrink-0">${firstChar}</div>
-                                <div class="min-w-0">
-                                    <h4 class="font-bold text-sm text-darkText truncate">${rev.name}</h4>
-                                    <span class="text-[11px] text-mutedText block truncate">${rev.badge}</span>
+                    <div class="bg-white p-4 sm:p-5 rounded-3xl shadow-soft border border-softBorder flex flex-col justify-between space-y-2.5 sm:space-y-3">
+                        <div class="space-y-2.5 sm:space-y-3">
+                            <div class="flex items-center justify-between gap-2">
+                                <div class="flex items-center gap-2.5 min-w-0">
+                                    <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-gradient-to-tr from-pastelPink to-pastelPurple flex items-center justify-center font-bold text-deepPurple shrink-0">${firstChar}</div>
+                                    <div class="min-w-0">
+                                        <h4 class="font-bold text-sm text-darkText truncate">${rev.name}</h4>
+                                        <span class="text-[11px] text-mutedText block truncate">${rev.badge}</span>
+                                    </div>
+                                </div>
+                                <div class="flex items-center gap-1 shrink-0">
+                                    <div class="flex">${starsHtml}</div>
+                                    <span class="text-[11px] font-bold text-amber-500 ml-0.5">(${rev.rating})</span>
                                 </div>
                             </div>
-                            <div class="flex items-center gap-1 shrink-0">
-                                <div class="flex">${starsHtml}</div>
-                                <span class="text-[11px] font-bold text-amber-500 ml-0.5">(${rev.rating})</span>
-                            </div>
+                            <p class="text-xs sm:text-sm text-mutedText leading-relaxed">"${rev.comment}"</p>
                         </div>
-                        <p class="text-xs sm:text-sm text-mutedText leading-relaxed">"${rev.comment}"</p>
+                        ${rev.date ? `<div class="text-right pt-1"><span class="text-[10px] text-mutedText/80">${rev.date}</span></div>` : ''}
                     </div>
                 `;
             }).join('');
@@ -1130,12 +916,6 @@
         }
 
         // 7. ฟังก์ชันระบบแอดมิน
-        function openAdminPanel() {
-            renderAdminCardsList();
-            renderAdminApprovalsList();
-            switchAdminTab('cards');
-            navigateTo('admin');
-        }
         function switchAdminTab(tab) {
             const tabs = ['cards', 'approvals', 'branding'];
             tabs.forEach(t => {
@@ -1200,28 +980,6 @@
             }).join('');
             lucide.createIcons();
         }
-        function approveRedemption(reqId) {
-            const req = redemptionsDB.find(r => r.id === reqId);
-            if (!req || req.status !== 'pending') return;
-            const card = cardsDB.find(c => c.id === req.cardId);
-            if (!card) return;
-            if (card.points < req.pointsCost) {
-                showToast('ไม่สามารถอนุมัติได้ เนื่องจากแต้มของลูกค้าไม่เพียงพอค่ะ', 'error');
-                return;
-            }
-            card.points -= req.pointsCost;
-            req.status = 'approved';
-            const histItem = card.history.find(h => h.reqId === req.id);
-            if (histItem) {
-                histItem.text = `แลกรางวัล: ${req.rewardTitle} (อนุมัติแล้ว)`;
-                histItem.amount = `-${req.pointsCost}`;
-                histItem.type = 'redeem';
-            }
-            updateAdminBadge();
-            renderAdminApprovalsList();
-            renderAdminCardsList();
-            showToast(`อนุมัติรายการและหัก ${req.pointsCost} แต้มจากบัตร ${card.name} เรียบร้อยแล้วค่ะ!`, 'success');
-        }
         function updateAdminBadge() {
             const pendingCount = redemptionsDB.filter(r => r.status === 'pending').length;
             const badge = document.getElementById('pending-approval-badge');
@@ -1258,7 +1016,7 @@
                 setTimeout(() => toast.remove(), 300);
             }, 3500);
         }
-        function openModal({ icon = 'gift', title, desc, showInput = false, inputPlaceholder = '', confirmText = 'ตกลง', onConfirm }) {
+        function openModal({ icon = 'gift', title, desc, showInput = false, inputPlaceholder = '', confirmText = 'ตกลง', hideCancel = false, onConfirm }) {
             const modal = document.getElementById('custom-modal');
             const content = document.getElementById('modal-content');
             const iconBox = document.getElementById('modal-icon');
@@ -1269,7 +1027,11 @@
             titleEl.innerText = title;
             descEl.innerHTML = desc + (showInput ? `<input type="password" id="modal-input-field" placeholder="${inputPlaceholder}" class="mt-3 w-full px-4 py-2.5 rounded-xl bg-softBg border border-softBorder text-center text-base text-darkText focus:border-deepPurple focus:outline-none">` : '');
             
-            actionsEl.innerHTML = `
+            actionsEl.innerHTML = hideCancel ? `
+                <button id="modal-confirm-btn" class="px-8 py-2.5 rounded-xl bg-gradient-to-r from-softPink to-softPurple text-white font-bold text-sm shadow-sm transition-colors mx-auto">
+                    ${confirmText}
+                </button>
+            ` : `
                 <button onclick="closeModal()" class="flex-1 py-2.5 rounded-xl bg-softBg hover:bg-softBorder text-mutedText font-semibold text-sm transition-colors">
                     ยกเลิก
                 </button>
@@ -1298,60 +1060,266 @@
         }
     </script>
 
-    <!-- ส่วนอัปเดตจัดการข้อมูลและบัตร -->
+    <!-- ===== เชื่อมต่อ Supabase ===== -->
     <script>
     (function () {
-      const KEY = 'jeeranan_data_v3';
-      const TYPES = { 'message-circle':'แชท / LINE', 'phone':'โทรศัพท์', 'users':'Facebook', 'camera':'Instagram', 'mail':'อีเมล', 'globe':'เว็บไซต์ / อื่นๆ' };
+      const SUPABASE_URL = 'https://xjkltvdkqrlfjgnfppqn.supabase.co';
+      const SUPABASE_KEY = 'sb_publishable_y4HQE7csMIqARD-DIwzeuA_KxifSY6b';
       const $ = id => document.getElementById(id);
-      const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-      const newKey = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
+      const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+      const TYPES = { 'message-circle':'แชท / LINE', 'phone':'โทรศัพท์', 'users':'Facebook', 'camera':'Instagram', 'mail':'อีเมล', 'globe':'เว็บไซต์ / อื่นๆ' };
+      const day = t => new Date(t).toLocaleDateString('th-TH', { day: '2-digit', month: '2-digit', year: 'numeric' });
+      const dayTime = t => day(t) + ' ' + new Date(t).toTimeString().slice(0, 5);
       const cardUrl = c => window.location.href.split(/[?#]/)[0] + '?card=' + c.key;
 
-      function save() {
-        try { localStorage.setItem(KEY, JSON.stringify({ cardsDB, reviewsDB, redemptionsDB })); }
-        catch (e) { console.warn(e); }
+      let sb = null;
+      let viewed = null;      // บัตรที่กำลังเปิดดู
+      let viewedKey = null;   // มีค่าเมื่อเปิดด้วยลิงก์ส่วนตัว
+
+      function client() {
+        if (!sb) {
+          if (!window.supabase) throw new Error('โหลดระบบฐานข้อมูลไม่สำเร็จ กรุณาตรวจอินเทอร์เน็ตแล้วรีเฟรช');
+          sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
+            global: { fetch: (u, o = {}) => {
+              const c = new AbortController(); setTimeout(() => c.abort(), 20000);
+              return fetch(u, { ...o, signal: c.signal });
+            } }
+          });
+        }
+        return sb;
       }
-      function load() {
-        try {
-          const d = JSON.parse(localStorage.getItem(KEY));
-          if (d) { cardsDB = d.cardsDB; reviewsDB = d.reviewsDB; redemptionsDB = d.redemptionsDB; }
-        } catch (e) { console.warn(e); }
-        cardsDB.forEach(c => { if (!c.key) c.key = newKey(); });
-        claimLinksDB.length = 0;
-        save();
+      async function q(request) {
+        const { data, error } = await request;
+        if (error) throw error;
+        return data;
+      }
+      function errorText(e) {
+        const m = (e && e.message) || '';
+        if (/[ก-๙]/.test(m)) return esc(m);
+        if (/fetch|network|abort/i.test(m)) return 'เชื่อมต่ออินเทอร์เน็ตไม่ได้หรือช้าเกินไป กรุณาลองใหม่ค่ะ';
+        if (/permission|row-level|JWT/i.test(m)) return 'ไม่มีสิทธิ์ หรือหมดเวลาเข้าสู่ระบบ กรุณาเข้าสู่ระบบใหม่ค่ะ';
+        return 'เกิดข้อผิดพลาด: ' + esc(m);
       }
 
-      /* ย้ายปุ่มเขียนรีวิว */
-      function moveReviewButton() {
-        const btn = document.querySelector('#view-reviews button[onclick="toggleWriteReviewForm()"]');
-        const badgeBox = $('review-avg-score').parentElement.parentElement.parentElement.lastElementChild;
-        btn.classList.add('shrink-0');
-        badgeBox.replaceWith(btn);
+      /* สถานะกำลังโหลด + กันกดซ้ำ */
+      const running = new Set();
+      function loading() {
+        let el = $('db-loading');
+        if (!el) {
+          el = document.createElement('div');
+          el.id = 'db-loading';
+          el.className = 'fixed bottom-4 left-1/2 -translate-x-1/2 z-[100] bg-deepPurple text-white text-xs font-bold px-4 py-2 rounded-full shadow-lg pointer-events-none';
+          el.textContent = '⏳ กำลังโหลด...';
+          document.body.appendChild(el);
+        }
+        el.style.display = running.size ? '' : 'none';
+      }
+      async function run(key, task, button) {
+        if (running.has(key)) return;
+        running.add(key); loading();
+        if (button) button.disabled = true;
+        try { await task(); }
+        catch (e) { console.warn(e); showToast(errorText(e), 'error'); }
+        finally { running.delete(key); loading(); if (button) button.disabled = false; }
+      }
+      const submitButton = e => e.target.querySelector('button[type="submit"]');
+
+      /* ข้อมูลหน้าร้าน */
+      function applySettings(s) {
+        storeInfo = { name: s.name, desc: s.description, rate: s.rate };
+        applyStoreInfoToUI();
+        const url = p => p ? client().storage.from('branding').getPublicUrl(p).data.publicUrl : null;
+        applyBrandingImages(url(s.logo_path), url(s.banner_path));
+      }
+      const getSettings = () => q(client().from('store_settings').select('*').eq('id', 1).single());
+      async function loadReviews() {
+        const rows = await q(client().from('reviews').select('*').order('id', { ascending: false }));
+        reviewsDB = rows.map(r => ({ name: r.name, badge: r.badge, rating: r.rating, comment: r.comment, date: day(r.created_at) }));
+        renderReviewsList();
+      }
+      async function loadPublic() {
+        applySettings(await getSettings());
+        const rewards = await q(client().from('rewards').select('*').order('points'));
+        REWARDS_CATALOG.splice(0, REWARDS_CATALOG.length, ...rewards.map(r => ({ id: r.id, title: r.title, points: r.points, icon: r.icon, desc: r.description })));
+        await loadReviews();
       }
 
-      /* หน้าแรกแสดงรีวิวแทนของรางวัล */
-      function buildHomeReviews() {
-        const box = $('home-rewards-preview').parentElement;
-        box.innerHTML = '<h3 class="font-bold text-sm sm:text-base text-darkText mb-3">💬 รีวิวจากลูกค้า</h3><div id="home-reviews" class="space-y-3 max-h-96 overflow-y-auto"></div>';
+      async function updateSettings(changes) {
+        const row = await q(client().from('store_settings').update(changes).eq('id', 1).select().single());
+        applySettings(row);
       }
-
-      const oldReviews = window.renderReviewsList;
-      window.renderReviewsList = function () {
-        const raw = reviewsDB;
-        reviewsDB = raw.map(r => ({ ...r, name: esc(r.name), comment: esc(r.comment) }));
-        oldReviews();
-        reviewsDB = raw;
-        const home = $('home-reviews');
-        if (home) home.innerHTML = raw.map(r => `
-          <div class="bg-softBg rounded-2xl p-4 border border-softBorder">
-            <div class="flex justify-between gap-2"><b class="text-sm">${esc(r.name)}</b><span class="text-amber-400 text-sm shrink-0">${'★'.repeat(r.rating)}</span></div>
-            <p class="text-xs text-mutedText mt-1">${esc(r.comment)}</p>
-          </div>`).join('');
-        save();
+      window.saveStoreInfo = function (e) {
+        e.preventDefault();
+        const name = $('edit-store-name').value.trim();
+        if (!name) return;
+        run('store', async () => {
+          await updateSettings({ name, description: $('edit-store-desc').value.trim() || DEFAULT_STORE_INFO.desc, rate: $('edit-store-rate').value.trim() || DEFAULT_STORE_INFO.rate });
+          showToast('บันทึกชื่อร้านและรายละเอียดเรียบร้อยแล้วค่ะ 💜', 'success');
+        }, submitButton(e));
+      };
+      window.resetStoreInfo = function () {
+        run('store', async () => {
+          await updateSettings({ name: DEFAULT_STORE_INFO.name, description: DEFAULT_STORE_INFO.desc, rate: DEFAULT_STORE_INFO.rate });
+          showToast('คืนค่าชื่อร้านและรายละเอียดเริ่มต้นเรียบร้อยค่ะ', 'info');
+        });
       };
 
-      /* เพิ่ม/ลดแต้ม และลิงก์บัตรเฉพาะคน */
+      /* รูปโลโก้และแบนเนอร์ */
+      async function setImage(type, blob) {
+        const column = type + '_path';
+        const old = (await getSettings())[column];
+        let path = null;
+        if (blob) {
+          path = `${type}-${Date.now()}.jpg`;
+          await q(client().storage.from('branding').upload(path, blob, { contentType: 'image/jpeg' }));
+        }
+        await updateSettings({ [column]: path });
+        if (old) await client().storage.from('branding').remove([old]);
+      }
+      window.handleImageUpload = function (event, type) {
+        const file = event.target.files[0];
+        event.target.value = '';
+        if (!file) return;
+        run('image', async () => {
+          const src = URL.createObjectURL(file);
+          const img = new Image();
+          img.src = src;
+          try { await img.decode(); } catch (e) { throw new Error('เปิดไฟล์รูปนี้ไม่ได้ กรุณาเลือกรูปอื่นค่ะ'); }
+          let w = 1280, h = Math.round((1280 * 800) / 1920);
+          if (type === 'logo') {
+            const scale = Math.min(1, 400 / Math.max(img.width, img.height));
+            w = Math.round(img.width * scale); h = Math.round(img.height * scale);
+          }
+          const canvas = document.createElement('canvas');
+          canvas.width = w; canvas.height = h;
+          canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+          URL.revokeObjectURL(src);
+          const blob = await new Promise(done => canvas.toBlob(done, 'image/jpeg', 0.85));
+          await setImage(type, blob);
+          showToast(type === 'logo' ? 'อัปเดตรูปโลโก้ร้านเรียบร้อยแล้วค่ะ 💜' : 'อัปเดตรูปแบนเนอร์ 1920×800 เรียบร้อยแล้วค่ะ 💗', 'success');
+        });
+      };
+      window.resetCustomImage = function (type) {
+        run('image', async () => {
+          await setImage(type, null);
+          showToast(type === 'logo' ? 'คืนค่าโลโก้เริ่มต้นเรียบร้อยค่ะ' : 'คืนค่าแบนเนอร์เริ่มต้นเรียบร้อยค่ะ', 'info');
+        });
+      };
+
+      /* บัตรลูกค้า */
+      function toLink(type, v) {
+        if (/^(https?:|tel:|mailto:)/i.test(v)) return v;
+        if (type === 'phone') return 'tel:' + v.replace(/[^\d+]/g, '');
+        if (type === 'mail') return 'mailto:' + v;
+        return 'https://' + v;
+      }
+      function formatContactLabel(type, url) {
+        const shortType = { 'message-circle':'LINE', 'phone':'Tel', 'users':'Facebook', 'camera':'IG', 'mail':'Email', 'globe':'Web' }[type] || '';
+        const handle = String(url || '').replace(/^(https?:\/\/|tel:|mailto:)/i, '').replace(/^www\./i, '')
+          .replace(/^(facebook\.com|fb\.com|instagram\.com|line\.me\/ti\/p)\//i, '').replace(/\/$/, '');
+        return handle ? `${shortType}:${handle}` : shortType;
+      }
+      function showCard(d) {
+        viewed = { id: d.id, name: d.name, phone: d.phone, points: d.points, contacts: d.contacts || [], pending: d.pending_points,
+          history: d.history.map(h => ({ text: esc(h.text), amount: esc(h.amount), type: h.type, date: day(h.created_at) })) };
+        activeCardId = viewed.id;
+        $('card-customer-name').innerText = viewed.name;
+        $('card-customer-phone').innerText = viewed.phone;
+        $('card-customer-phone').parentElement.style.display = viewed.phone ? '' : 'none';
+        $('card-id-display').innerText = viewed.id;
+        $('card-points-display').innerText = viewed.points;
+        $('card-tier').innerText = viewed.points >= 500 ? 'VIP Scholar 👑' : (viewed.points >= 200 ? 'Smart Member 💜' : 'Cute Member 🌸');
+        $('claim-banner').classList.add('hidden');
+        $('card-contacts').style.display = viewed.contacts.length ? 'flex' : 'none';
+        $('card-contacts').innerHTML = viewed.contacts.map(x => `
+          <a href="${esc(x.url)}" target="_blank" rel="noopener" aria-label="${esc(TYPES[x.type])}" title="${esc(TYPES[x.type])}"
+             class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-white/25 hover:bg-white/35 backdrop-blur-sm border border-white/40 text-white text-[11px] font-medium transition-colors max-w-full">
+            <i data-lucide="${esc(x.type)}" class="w-3 h-3 shrink-0"></i>
+            <span class="truncate">${esc(formatContactLabel(x.type, x.raw || x.url))}</span>
+          </a>`).join('');
+        const all = redemptionsDB;
+        redemptionsDB = [{ cardId: viewed.id, status: 'pending', pointsCost: viewed.pending }];
+        renderCustomerRewards(viewed);
+        redemptionsDB = all;
+        renderCustomerHistory(viewed);
+        switchCardTab('rewards');
+        navigateTo('card');
+      }
+      async function fetchCard(value) {
+        const d = await q(client().rpc('get_card', { p_query: value }));
+        if (!d) {
+          navigateTo('search');
+          return showToast('ไม่พบข้อมูลบัตร กรุณาใช้รหัสบัตร ชื่อเต็ม หรือลิงก์บัตรส่วนตัวค่ะ', 'error');
+        }
+        viewedKey = d.is_owner ? value : null;
+        showCard(d);
+      }
+      window.openCustomerCard = value => run('card', () => fetchCard(String(value).trim()));
+      window.handleSearchCard = function (e) {
+        e.preventDefault();
+        const value = $('search-input').value.trim();
+        if (value) run('card', () => fetchCard(value), submitButton(e));
+      };
+
+      window.confirmRedeemReward = function (rewardId) {
+        const reward = REWARDS_CATALOG.find(r => r.id === rewardId);
+        if (!viewed || !reward) return;
+        if (!viewedKey) return showToast('กรุณาเปิดบัตรผ่านลิงก์ส่วนตัวของคุณ เพื่อแลกรางวัลค่ะ', 'error');
+        openModal({
+          icon: 'gift',
+          title: `ยืนยันแลก "${reward.title}"?`,
+          desc: `ระบบจะบันทึกคำขอแลกทันที และจะหัก ${reward.points} แต้มเมื่อแอดมินกดอนุมัติค่ะ`,
+          confirmText: 'ยืนยันแลกเลย!',
+          onConfirm: () => run('redeem', async () => {
+            await q(client().rpc('request_redemption', { p_card_key: viewedKey, p_reward_id: rewardId }));
+            showToast('แลกของรางวัลสำเร็จ! กรุณารอแอดมินอนุมัติและหักแต้มนะคะ 💜', 'success');
+            await fetchCard(viewedKey);
+            switchCardTab('history');
+          })
+        });
+      };
+
+      /* รีวิว */
+      window.handleCustomerSubmitReview = function (e) {
+        e.preventDefault();
+        const name = $('customer-review-name').value.trim();
+        const comment = $('customer-review-comment').value.trim();
+        if (!name || !comment) return;
+        run('review', async () => {
+          await q(client().rpc('submit_review', { p_name: name, p_rating: selectedCustomerStar, p_comment: comment }));
+          $('customer-review-name').value = '';
+          $('customer-review-comment').value = '';
+          toggleWriteReviewForm();
+          showToast('ขอบคุณสำหรับรีวิวที่น่ารักนะคะ 💕', 'success');
+          await loadReviews();
+        }, submitButton(e));
+      };
+
+      /* แอดมิน */
+      async function loadAdmin() {
+        const cards = await q(client().from('cards').select('*').order('created_at', { ascending: false }));
+        const reqs = await q(client().from('redemptions').select('*').order('id', { ascending: false }));
+        cardsDB = cards.map(c => ({ id: c.id, key: c.card_key, name: c.name, phone: c.phone, points: c.points }));
+        redemptionsDB = reqs.map(r => {
+          const card = cardsDB.find(c => c.id === r.card_id);
+          return { id: String(r.id), cardId: r.card_id, customerName: esc(card ? card.name : ''), rewardTitle: esc(r.reward_title), pointsCost: r.points_cost, status: r.status, date: dayTime(r.created_at) };
+        });
+        renderAdminCardsList();
+        renderAdminApprovalsList();
+        updateAdminBadge();
+      }
+      function clearAdmin() {
+        cardsDB = []; redemptionsDB = [];
+        $('admin-cards-list').innerHTML = '';
+        $('admin-approvals-list').innerHTML = '';
+        updateAdminBadge();
+      }
+      window.openAdminPanel = function () {
+        switchAdminTab('cards');
+        navigateTo('admin');
+        run('admin', loadAdmin);
+      };
+
       window.renderAdminCardsList = function () {
         $('admin-cards-list').innerHTML = cardsDB.map(c => `
           <div class="bg-white rounded-3xl p-4 sm:p-5 shadow-soft border border-softBorder space-y-3">
@@ -1365,38 +1333,209 @@
                 <option value="1">➕ เพิ่มแต้ม</option><option value="-1">➖ ลดแต้ม</option></select>
               <input type="number" min="1" id="pts-${c.id}" placeholder="จำนวนแต้ม" class="px-3 py-2.5 rounded-xl border border-softBorder text-base sm:text-xs">
               <input type="text" id="note-${c.id}" placeholder="หมายเหตุ" class="px-3 py-2.5 rounded-xl border border-softBorder text-base sm:text-xs">
-              <button onclick="savePoints('${c.id}')" class="py-2.5 rounded-xl bg-gradient-to-r from-softPink to-softPurple text-white font-bold text-xs">บันทึกแต้ม</button>
+              <button onclick="savePoints('${c.id}', this)" class="py-2.5 rounded-xl bg-gradient-to-r from-softPink to-softPurple text-white font-bold text-xs">บันทึกแต้ม</button>
             </div>
-            <div class="flex flex-wrap justify-between gap-2 text-xs">
+            <div class="flex flex-wrap justify-between items-center gap-2 text-xs">
               <span class="text-mutedText">ลิงก์บัตรส่วนตัวของลูกค้า:</span>
-              <div class="flex gap-3">
+              <div class="flex items-center gap-3">
                 <button onclick="copyTextToClipboard('${cardUrl(c)}')" class="text-deepPurple font-semibold">คัดลอกลิงก์บัตร</button>
-                <button onclick="openCustomerCard('${c.id}')" class="text-deepPink font-semibold">เปิดดูบัตร</button>
+                <button onclick="openCustomerCard('${c.key}')" class="text-deepPink font-semibold">เปิดดูบัตร</button>
+                <button onclick="confirmDeleteCard('${c.id}')" class="text-rose-500 hover:underline font-semibold">ลบบัตร</button>
               </div>
             </div>
           </div>`).join('');
       };
 
-      window.savePoints = function (id) {
-        const card = cardsDB.find(c => c.id === id);
+      window.savePoints = function (id, button) {
         const n = Number($('pts-' + id).value);
         const sign = Number($('mode-' + id).value);
+        const note = $('note-' + id).value.trim();
         if (!Number.isInteger(n) || n <= 0) return showToast('กรุณาใส่จำนวนแต้มเป็นเลขเต็มมากกว่า 0', 'error');
-        if (card.points + sign * n < 0) return showToast('แต้มไม่พอให้ลดค่ะ', 'error');
-        card.points += sign * n;
-        const text = $('note-' + id).value.trim() || (sign > 0 ? 'แอดมินเพิ่มแต้ม' : 'แอดมินลดแต้ม');
-        card.history.unshift({ date: new Date().toLocaleDateString('th-TH'), text: esc(text), amount: (sign > 0 ? '+' : '-') + n, type: sign > 0 ? 'earn' : 'redeem' });
-        save(); renderAdminCardsList();
-        showToast('บันทึกแต้มเรียบร้อยค่ะ', 'success');
+        run('points-' + id, async () => {
+          await q(client().rpc('admin_adjust_points', { p_card_id: id, p_delta: sign * n, p_note: note }));
+          showToast('บันทึกแต้มเรียบร้อยค่ะ', 'success');
+          await loadAdmin();
+        }, button);
+      };
+      window.confirmDeleteCard = function (id) {
+        const card = cardsDB.find(c => c.id === id);
+        if (!card) return;
+        openModal({
+          icon: 'trash-2',
+          title: `ยืนยันลบบัตร ${card.id}?`,
+          desc: `คุณต้องการลบบัตรของ <b>${esc(card.name)}</b> ออกจากระบบใช่หรือไม่? ข้อมูลแต้มและประวัติของบัตรนี้จะถูกลบทั้งหมดค่ะ`,
+          confirmText: 'ยืนยันลบบัตร',
+          onConfirm: () => run('delete-' + id, async () => {
+            await q(client().from('cards').delete().eq('id', id).select().single());
+            showToast(`ลบบัตร ${card.id} (${esc(card.name)}) เรียบร้อยแล้วค่ะ`, 'info');
+            await loadAdmin();
+          })
+        });
+      };
+      window.approveRedemption = function (reqId) {
+        run('approve-' + reqId, async () => {
+          await q(client().rpc('admin_approve_redemption', { p_id: Number(reqId) }));
+          showToast('อนุมัติรายการและหักแต้มเรียบร้อยแล้วค่ะ!', 'success');
+          await loadAdmin();
+        });
       };
 
-      /* ช่องทางติดต่อ + ไอคอน */
-      const input = 'w-full px-3 py-2.5 rounded-xl bg-softBg border border-softBorder text-base sm:text-sm';
+      window.handleAdminCreateCard = function (e) {
+        e.preventDefault();
+        const form = e.target;
+        const name = $('new-card-name').value.trim();
+        if (!name) return;
+        const points = Math.max(0, parseInt($('new-card-points').value) || 0);
+        const contacts = [...document.querySelectorAll('.contact-row')].map(r => {
+          const type = r.querySelector('select').value, v = r.querySelector('input').value.trim();
+          return v ? { type, raw: v, url: toLink(type, v) } : null;
+        }).filter(Boolean);
+        run('create', async () => {
+          const card = await q(client().rpc('admin_create_card', { p_name: name, p_points: points, p_contacts: contacts }));
+          form.reset();
+          $('contact-rows').innerHTML = ''; contactRow();
+          switchAdminTab('cards');
+          showToast('ออกบัตร ' + card.id + ' สำเร็จแล้วค่ะ', 'success');
+          await loadAdmin();
+        }, submitButton(e));
+      };
+
+      /* ล็อกอินแอดมิน */
+      window.closeAdminLoginModal = function () {
+        const modal = $('admin-login-modal'), card = $('admin-login-card');
+        card.classList.add('scale-95');
+        setTimeout(() => { modal.classList.add('hidden'); modal.classList.remove('flex'); }, 150);
+      };
+      window.toggleAdminPassVisibility = function () {
+        const input = $('admin-pass'), eye = $('admin-pass-eye');
+        if (!input || !eye) return;
+        const hidden = input.type === 'password';
+        input.type = hidden ? 'text' : 'password';
+        eye.setAttribute('data-lucide', hidden ? 'eye-off' : 'eye');
+        lucide.createIcons();
+      };
+      window.handleAdminLoginSubmit = function (e) {
+        e.preventDefault();
+        run('login', async () => {
+          const { error } = await client().auth.signInWithPassword({ email: $('admin-email').value.trim(), password: $('admin-pass').value });
+          if (error) throw /invalid/i.test(error.message) ? new Error('Gmail หรือรหัสผ่านไม่ถูกต้องค่ะ') : error;
+          if (!(await q(client().rpc('is_admin')))) {
+            await client().auth.signOut();
+            throw new Error('บัญชีนี้ไม่มีสิทธิ์แอดมินค่ะ');
+          }
+          isAdminLoggedIn = true;
+          closeAdminLoginModal();
+          showToast('เข้าสู่ระบบแอดมินเรียบร้อยค่ะ 💜', 'success');
+          openAdminPanel();
+        }, submitButton(e));
+      };
+      window.toggleAdminMode = function () {
+        if (currentView === 'admin') return navigateTo('home');
+        if (isAdminLoggedIn) return openAdminPanel();
+        const modal = $('admin-login-modal'), card = $('admin-login-card');
+        $('admin-login-form').reset();
+        $('admin-pass').type = 'password';
+        modal.classList.remove('hidden'); modal.classList.add('flex');
+        setTimeout(() => card.classList.remove('scale-95'), 10);
+        lucide.createIcons();
+        setTimeout(() => $('admin-email').focus(), 100);
+      };
+      function logout() {
+        run('logout', async () => {
+          const { error } = await client().auth.signOut({ scope: 'local' });
+          if (error) throw error;
+          isAdminLoggedIn = false;
+          clearAdmin();
+          navigateTo('home');
+          showToast('ออกจากระบบแล้วค่ะ', 'info');
+        });
+      }
+      window.openChangePasswordModal = function () {
+        const cls = 'mt-3 w-full px-4 py-2.5 rounded-xl bg-softBg border border-softBorder text-center text-base text-darkText focus:border-deepPurple focus:outline-none';
+        const field = (id, type, hint) => `<input id="${id}" type="${type}" placeholder="${hint}" autocapitalize="none" class="${cls}">`;
+        openModal({
+          icon: 'lock',
+          title: 'เปลี่ยนรหัสผ่าน / Gmail แอดมิน',
+          desc: 'กรอกรหัสผ่านเดิมเพื่อตั้งค่ารหัสผ่านใหม่'
+            + field('old-pass', 'password', 'รหัสผ่านเดิม')
+            + field('new-email', 'email', 'Gmail ใหม่ (เว้นว่างถ้าไม่เปลี่ยน)')
+            + field('new-pass', 'password', 'รหัสผ่านใหม่ (อย่างน้อย 8 ตัว)')
+            + field('new-pass2', 'password', 'ยืนยันรหัสผ่านใหม่'),
+          confirmText: 'บันทึกรหัสผ่านใหม่',
+          onConfirm: () => {
+            const old = $('old-pass').value, email = $('new-email').value.trim().toLowerCase();
+            const pass = $('new-pass').value, pass2 = $('new-pass2').value;
+            run('password', async () => {
+              if (email && !email.endsWith('@gmail.com')) throw new Error('กรุณากรอกอีเมลที่เป็น @gmail.com เท่านั้นค่ะ');
+              if (pass.length < 8) throw new Error('รหัสผ่านใหม่ต้องมีอย่างน้อย 8 ตัวอักษรค่ะ');
+              if (pass !== pass2) throw new Error('รหัสผ่านใหม่สองช่องไม่ตรงกันค่ะ');
+              const { data } = await client().auth.getUser();
+              const check = await client().auth.signInWithPassword({ email: data.user.email, password: old });
+              if (check.error) throw new Error('รหัสผ่านเดิมไม่ถูกต้องค่ะ');
+              await q(client().auth.updateUser(email && email !== data.user.email ? { password: pass, email } : { password: pass }));
+              showToast(email && email !== data.user.email ? 'เปลี่ยนรหัสผ่านแล้ว กรุณาเปิดอีเมลเพื่อยืนยัน Gmail ใหม่ค่ะ' : 'เปลี่ยนรหัสผ่านเรียบร้อยค่ะ 💜', 'success');
+            });
+          }
+        });
+      };
+
+      /* ส่วนหน้าตาเดิม */
+      function moveReviewButton() {
+        const btn = document.querySelector('#view-reviews button[onclick="toggleWriteReviewForm()"]');
+        const badgeBox = $('review-avg-score').parentElement.parentElement.parentElement.lastElementChild;
+        btn.classList.add('shrink-0');
+        badgeBox.replaceWith(btn);
+      }
+      function buildHomeReviews() {
+        const box = $('home-rewards-preview').parentElement;
+        box.className = 'space-y-3';
+        box.innerHTML = '<h3 class="font-bold text-sm sm:text-base text-darkText px-1">💬 รีวิวจากลูกค้า</h3><div id="home-reviews" class="grid grid-cols-1 md:grid-cols-3 gap-3"></div>';
+      }
+      const oldReviews = window.renderReviewsList;
+      window.renderReviewsList = function () {
+        const raw = reviewsDB;
+        reviewsDB = raw.map(r => ({ ...r, name: esc(r.name), comment: esc(r.comment) }));
+        oldReviews();
+        reviewsDB = raw;
+        const home = $('home-reviews');
+        if (home) {
+          home.innerHTML = raw.slice(0, 3).map(rev => {
+            const firstChar = rev.name.replace(/^(คุณ|น้อง)/, '').trim().charAt(0) || 'ล';
+            let starsHtml = '';
+            for (let i = 1; i <= 5; i++) {
+              starsHtml += `<i data-lucide="star" class="w-3.5 h-3.5 ${i <= rev.rating ? 'fill-current text-amber-400' : 'text-gray-200'}"></i>`;
+            }
+            return `
+              <div class="bg-white p-4 rounded-3xl shadow-soft border border-softBorder space-y-2.5 flex flex-col justify-between">
+                <div class="space-y-2.5">
+                  <div class="flex items-start justify-between gap-1.5">
+                    <div class="flex items-center gap-2 min-w-0">
+                      <div class="w-8 h-8 rounded-full bg-gradient-to-tr from-pastelPink to-pastelPurple flex items-center justify-center text-xs font-bold text-deepPurple shrink-0">${esc(firstChar)}</div>
+                      <div class="min-w-0">
+                        <h4 class="font-bold text-xs sm:text-sm text-darkText truncate">${esc(rev.name)}</h4>
+                        <span class="text-[10px] text-mutedText block truncate">${esc(rev.badge)}</span>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="flex items-center gap-1">
+                    <div class="flex">${starsHtml}</div>
+                    <span class="text-[10px] font-bold text-amber-500">(${rev.rating})</span>
+                  </div>
+                  <p class="text-xs text-mutedText leading-relaxed">"${esc(rev.comment)}"</p>
+                </div>
+                ${rev.date ? `<div class="text-right pt-1"><span class="text-[10px] text-mutedText/80">${esc(rev.date)}</span></div>` : ''}
+              </div>
+            `;
+          }).join('');
+          lucide.createIcons();
+        }
+      };
+      const inputCls = 'w-full px-3 py-2.5 rounded-xl bg-softBg border border-softBorder text-base sm:text-sm';
       function contactRow() {
         const row = document.createElement('div');
         row.className = 'contact-row space-y-1';
-        row.innerHTML = `<select class="${input}">${Object.entries(TYPES).map(([v,t]) => `<option value="${v}">${t}</option>`).join('')}</select>
-          <input type="text" class="${input}" placeholder="วางลิงก์ เช่น https://line.me/... หรือเบอร์โทร">`;
+        row.innerHTML = `<select class="${inputCls}">${Object.entries(TYPES).map(([v,t]) => `<option value="${v}">${t}</option>`).join('')}</select>
+          <input type="text" class="${inputCls}" placeholder="วางลิงก์ เช่น https://line.me/... หรือเบอร์โทร">`;
         $('contact-rows').appendChild(row);
       }
       function buildContactFields() {
@@ -1411,189 +1550,35 @@
         list.id = 'card-contacts';
         list.className = 'flex flex-wrap items-center gap-1.5 mt-1.5';
         const nameEl = $('card-customer-name');
-        if (nameEl && nameEl.parentElement) {
-          nameEl.parentElement.insertBefore(list, nameEl.nextElementSibling);
-        }
+        nameEl.parentElement.insertBefore(list, nameEl.nextElementSibling);
       }
-      function toLink(type, v) {
-        if (/^(https?:|tel:|mailto:)/i.test(v)) return v;
-        if (type === 'phone') return 'tel:' + v.replace(/[^\d+]/g, '');
-        if (type === 'mail') return 'mailto:' + v;
-        return 'https://' + v;
+      function addLogoutButton() {
+        const change = $('admin-change-pass-btn');
+        const btn = document.createElement('button');
+        btn.type = 'button'; btn.id = 'admin-logout-btn';
+        btn.className = change.className;
+        btn.textContent = 'ออกจากระบบ';
+        btn.onclick = logout;
+        change.insertAdjacentElement('afterend', btn);
       }
-      function formatContactLabel(type, url) {
-        const shortType = { 'message-circle':'LINE', 'phone':'Tel', 'users':'Facebook', 'camera':'IG', 'mail':'Email', 'globe':'Web' }[type] || TYPES[type] || '';
-        const cleanHandle = String(url || '')
-          .replace(/^(https?:\/\/|tel:|mailto:)/i, '')
-          .replace(/^www\./i, '')
-          .replace(/^(facebook\.com|fb\.com|instagram\.com|line\.me\/ti\/p)\//i, '')
-          .replace(/\/$/, '');
-        return cleanHandle ? `${shortType}:${cleanHandle}` : shortType;
-      }
-      window.handleAdminCreateCard = function (e) {
-        e.preventDefault();
-        const name = $('new-card-name').value.trim();
-        const points = Math.max(0, parseInt($('new-card-points').value) || 0);
-        const contacts = [...document.querySelectorAll('.contact-row')].map(r => {
-          const type = r.querySelector('select').value, v = r.querySelector('input').value.trim();
-          return v ? { type, raw: v, url: toLink(type, v) } : null;
-        }).filter(Boolean);
-        const num = Math.max(0, ...cardsDB.map(c => Number(c.id.split('-')[1]))) + 1;
-        const card = { id: 'JEE-' + String(num).padStart(3, '0'), key: newKey(), name, phone: '', points, contacts,
-          history: points ? [{ date: new Date().toLocaleDateString('th-TH'), text: 'แต้มเริ่มต้น', amount: '+' + points, type: 'earn' }] : [] };
-        cardsDB.unshift(card);
-        save(); e.target.reset();
-        $('contact-rows').innerHTML = ''; contactRow();
-        renderSampleCards(); renderAdminCardsList(); switchAdminTab('cards');
-        showToast('ออกบัตร ' + card.id + ' สำเร็จแล้วค่ะ', 'success');
-      };
 
-      const oldOpen = window.openCustomerCard;
-      window.openCustomerCard = function (value) {
-        const card = cardsDB.find(c => c.key === value || c.id.toUpperCase() === value.toUpperCase());
-        oldOpen(card ? card.id : value);
-        if (card) $('card-customer-phone').parentElement.style.display = card.phone ? '' : 'none';
-        const contactsList = ((card && card.contacts) || []);
-        $('card-contacts').style.display = contactsList.length ? 'flex' : 'none';
-        $('card-contacts').innerHTML = contactsList.map(x => {
-          const labelText = formatContactLabel(x.type, x.raw || x.url);
-          return `
-          <a href="${esc(x.url)}" target="_blank" rel="noopener" aria-label="${TYPES[x.type]}" title="${TYPES[x.type]}"
-             class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-white/25 hover:bg-white/35 backdrop-blur-sm border border-white/40 text-white text-[11px] font-medium transition-colors max-w-full">
-            <i data-lucide="${x.type}" class="w-3 h-3 shrink-0"></i>
-            <span class="truncate">${esc(labelText)}</span>
-          </a>`;
-        }).join('');
-        lucide.createIcons();
-      };
-
-      const oldBadge = window.updateAdminBadge;
-      window.updateAdminBadge = function () { oldBadge(); save(); };
-
-      const oldOnload = window.onload;
       window.onload = function () {
-        load(); moveReviewButton(); buildHomeReviews(); buildContactFields();
+        moveReviewButton(); buildHomeReviews(); buildContactFields(); addLogoutButton();
         $('admin-tab-cards').textContent = '📇 บัตรลูกค้า & จัดการแต้ม';
-        oldOnload();
-      };
-    })();
-    </script>
-
-    <!-- ===== ล็อกอินแอดมินด้วย Gmail + รหัสผ่าน (เข้าสู่ระบบโดยตรง ไม่มีการสร้างบัญชี) ===== -->
-    <script>
-    (function () {
-      const KEY = 'jeeranan_admin_v2';
-      // บัญชีแอดมินเริ่มต้น (สามารถแก้ไข Gmail และรหัสผ่านได้ในหน้าตั้งค่าแอดมิน)
-      const DEFAULT_ADMIN = {
-        email: 'jeeranan.admin@gmail.com',
-        pass: 'jeeranan1234'
-      };
-
-      const $ = id => document.getElementById(id);
-      const cls = 'mt-3 w-full px-4 py-2.5 rounded-xl bg-softBg border border-softBorder text-center text-base text-darkText focus:border-deepPurple focus:outline-none';
-      const field = (id, type, hint) => `<input id="${id}" type="${type}" placeholder="${hint}" autocapitalize="none" class="${cls}">`;
-      
-      const read = () => {
-        try { return JSON.parse(localStorage.getItem(KEY)); }
-        catch (e) { return null; }
-      };
-
-      async function hash(text) {
-        const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
-        return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
-      }
-
-      async function store(email, pass) {
-        const salt = crypto.getRandomValues(new Uint32Array(2)).join('-');
-        localStorage.setItem(KEY, JSON.stringify({ email: email.toLowerCase(), salt, hash: await hash(salt + pass) }));
-      }
-
-      // ตรวจสอบและตั้งค่าบัญชีแอดมินเริ่มต้นอัตโนมัติ (เพื่อไม่ให้ขึ้นหน้าสร้างบัญชีครั้งแรก)
-      async function ensureDefaultAdmin() {
-        let acc = read();
-        if (!acc) {
-          await store(DEFAULT_ADMIN.email, DEFAULT_ADMIN.pass);
-          acc = read();
-        }
-        return acc;
-      }
-
-      function enter(msg) {
-        isAdminLoggedIn = true;
-        showToast(msg, 'success');
-        openAdminPanel();
-      }
-
-      // แสดงเฉพาะฟอร์ม "เข้าสู่ระบบแอดมิน" ด้วย Gmail และรหัสผ่าน
-      window.toggleAdminMode = async function () {
-        if (currentView === 'admin') return navigateTo('home');
-        if (isAdminLoggedIn) return openAdminPanel();
-
-        const acc = await ensureDefaultAdmin();
-
-        openModal({
-          icon: 'lock',
-          title: 'เข้าสู่ระบบแอดมิน',
-          desc: 'กรุณากรอก Gmail และรหัสผ่านเพื่อเข้าจัดการร้าน'
-            + field('admin-email', 'email', 'กรอก Gmail ของแอดมิน')
-            + field('admin-pass', 'password', 'กรอกรหัสผ่าน'),
-          confirmText: 'เข้าสู่ระบบ',
-          onConfirm: async () => {
-            const email = $('admin-email').value.trim().toLowerCase();
-            const pass = $('admin-pass').value;
-
-            if (!email || !pass) {
-              return showToast('กรุณากรอก Gmail และรหัสผ่านให้ครบถ้วนค่ะ', 'error');
-            }
-            if (!email.endsWith('@gmail.com')) {
-              return showToast('กรุณากรอกอีเมลที่เป็น @gmail.com เท่านั้นค่ะ', 'error');
-            }
-
-            if (acc && email === acc.email && (await hash(acc.salt + pass)) === acc.hash) {
-              return enter('เข้าสู่ระบบแอดมินเรียบร้อยค่ะ 💜');
-            }
-            return showToast('Gmail หรือรหัสผ่านไม่ถูกต้องค่ะ', 'error');
-          }
+        $('sample-cards-list').parentElement.style.display = 'none';
+        reviewsDB = [];
+        renderReviewsList(); updateAdminBadge(); lucide.createIcons();
+        const params = new URLSearchParams(window.location.search);
+        const cardParam = params.get('card'), claimParam = params.get('claim');
+        navigateTo('home');
+        run('start', async () => {
+          await loadPublic();
+          const { data } = await client().auth.getSession();
+          if (data.session && (await q(client().rpc('is_admin')))) { isAdminLoggedIn = true; navigateTo(currentView); }
+          if (claimParam) openClaimLink(claimParam);
+          else if (cardParam) await fetchCard(cardParam);
         });
       };
-
-      // ฟังก์ชันเปลี่ยน Gmail และรหัสผ่านแอดมินในหน้าหลังบ้าน
-      window.openChangePasswordModal = function () {
-        const acc = read();
-        openModal({
-          icon: 'lock',
-          title: 'เปลี่ยนรหัสผ่าน / Gmail แอดมิน',
-          desc: 'กรอกรหัสผ่านเดิมเพื่อตั้งค่ารหัสผ่านใหม่'
-            + field('old-pass', 'password', 'รหัสผ่านเดิม')
-            + field('new-email', 'email', acc ? acc.email : 'Gmail (@gmail.com)')
-            + field('new-pass', 'password', 'รหัสผ่านใหม่ (อย่างน้อย 8 ตัว)')
-            + field('new-pass2', 'password', 'ยืนยันรหัสผ่านใหม่'),
-          confirmText: 'บันทึกรหัสผ่านใหม่',
-          onConfirm: async () => {
-            const currentAcc = read();
-            const newEmail = $('new-email').value.trim().toLowerCase();
-            const pass = $('new-pass').value;
-
-            if (!currentAcc || (await hash(currentAcc.salt + $('old-pass').value)) !== currentAcc.hash) {
-              return showToast('รหัสผ่านเดิมไม่ถูกต้องค่ะ', 'error');
-            }
-            if (!newEmail.endsWith('@gmail.com')) {
-              return showToast('กรุณากรอกอีเมลที่เป็น @gmail.com เท่านั้นค่ะ', 'error');
-            }
-            if (pass.length < 8) {
-              return showToast('รหัสผ่านใหม่ต้องมีอย่างน้อย 8 ตัวอักษรค่ะ', 'error');
-            }
-            if (pass !== $('new-pass2').value) {
-              return showToast('รหัสผ่านใหม่สองช่องไม่ตรงกันค่ะ', 'error');
-            }
-            await store(newEmail, pass);
-            showToast('เปลี่ยนรหัสผ่านเรียบร้อยค่ะ 💜', 'success');
-          }
-        });
-      };
-
-      // สร้างบัญชีเริ่มต้นทันทีที่เปิดหน้าเว็บ
-      ensureDefaultAdmin();
     })();
     </script>
 </body>
