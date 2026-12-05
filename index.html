@@ -1311,6 +1311,7 @@
       function clearAdmin() {
         cardsDB = []; redemptionsDB = [];
         $('admin-cards-list').innerHTML = '';
+        $('admin-card-search').value = '';
         $('admin-approvals-list').innerHTML = '';
         updateAdminBadge();
       }
@@ -1319,6 +1320,28 @@
         navigateTo('admin');
         run('admin', loadAdmin);
       };
+
+      /* ค้นหาบัตรในหน้าแอดมิน: ชื่อ หรือ รหัสบัตร */
+      function filterCards() {
+        const word = $('admin-card-search').value.trim().toLowerCase();
+        let shown = 0;
+        [...$('admin-cards-list').children].forEach((row, i) => {
+          const c = cardsDB[i];
+          const match = !!c && (c.name.toLowerCase().includes(word) || c.id.toLowerCase().includes(word));
+          row.style.display = match ? '' : 'none';
+          if (match) shown++;
+        });
+        $('admin-card-search-empty').style.display = word && !shown ? '' : 'none';
+      }
+      function buildCardSearch() {
+        const list = $('admin-cards-list');
+        const box = document.createElement('div');
+        box.className = 'mb-3';
+        box.innerHTML = '<input type="search" id="admin-card-search" placeholder="🔍 ค้นหาด้วยชื่อ หรือรหัสบัตร เช่น JEE-001" autocomplete="off" class="w-full px-4 py-3 rounded-2xl bg-white border border-softBorder text-base sm:text-sm text-darkText focus:border-deepPurple focus:outline-none">'
+          + '<p id="admin-card-search-empty" class="text-center text-sm text-mutedText py-4" style="display:none">ไม่พบบัตรที่ค้นหาค่ะ</p>';
+        list.parentElement.insertBefore(box, list);
+        $('admin-card-search').oninput = filterCards;
+      }
 
       window.renderAdminCardsList = function () {
         $('admin-cards-list').innerHTML = cardsDB.map(c => `
@@ -1344,6 +1367,7 @@
               </div>
             </div>
           </div>`).join('');
+        filterCards();
       };
 
       window.savePoints = function (id, button) {
@@ -1570,7 +1594,7 @@
       }
 
       window.onload = function () {
-        moveReviewButton(); buildHomeReviews(); buildContactFields(); addLogoutButton();
+        moveReviewButton(); buildHomeReviews(); buildContactFields(); addLogoutButton(); buildCardSearch();
         $('admin-tab-cards').textContent = '📇 บัตรลูกค้า & จัดการแต้ม';
         $('sample-cards-list').parentElement.style.display = 'none';
         reviewsDB = [];
