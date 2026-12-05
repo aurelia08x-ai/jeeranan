@@ -1455,25 +1455,23 @@
         const field = (id, type, hint) => `<input id="${id}" type="${type}" placeholder="${hint}" autocapitalize="none" class="${cls}">`;
         openModal({
           icon: 'lock',
-          title: 'เปลี่ยนรหัสผ่าน / Gmail แอดมิน',
+          title: 'เปลี่ยนรหัสผ่านแอดมิน',
           desc: 'กรอกรหัสผ่านเดิมเพื่อตั้งค่ารหัสผ่านใหม่'
             + field('old-pass', 'password', 'รหัสผ่านเดิม')
-            + field('new-email', 'email', 'Gmail ใหม่ (เว้นว่างถ้าไม่เปลี่ยน)')
             + field('new-pass', 'password', 'รหัสผ่านใหม่ (อย่างน้อย 8 ตัว)')
             + field('new-pass2', 'password', 'ยืนยันรหัสผ่านใหม่'),
           confirmText: 'บันทึกรหัสผ่านใหม่',
           onConfirm: () => {
-            const old = $('old-pass').value, email = $('new-email').value.trim().toLowerCase();
+            const old = $('old-pass').value;
             const pass = $('new-pass').value, pass2 = $('new-pass2').value;
             run('password', async () => {
-              if (email && !email.endsWith('@gmail.com')) throw new Error('กรุณากรอกอีเมลที่เป็น @gmail.com เท่านั้นค่ะ');
               if (pass.length < 8) throw new Error('รหัสผ่านใหม่ต้องมีอย่างน้อย 8 ตัวอักษรค่ะ');
               if (pass !== pass2) throw new Error('รหัสผ่านใหม่สองช่องไม่ตรงกันค่ะ');
               const { data } = await client().auth.getUser();
               const check = await client().auth.signInWithPassword({ email: data.user.email, password: old });
               if (check.error) throw new Error('รหัสผ่านเดิมไม่ถูกต้องค่ะ');
-              await q(client().auth.updateUser(email && email !== data.user.email ? { password: pass, email } : { password: pass }));
-              showToast(email && email !== data.user.email ? 'เปลี่ยนรหัสผ่านแล้ว กรุณาเปิดอีเมลเพื่อยืนยัน Gmail ใหม่ค่ะ' : 'เปลี่ยนรหัสผ่านเรียบร้อยค่ะ 💜', 'success');
+              await q(client().auth.updateUser({ password: pass }));
+              showToast('เปลี่ยนรหัสผ่านเรียบร้อยค่ะ 💜', 'success');
             });
           }
         });
